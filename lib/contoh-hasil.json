@@ -6,7 +6,14 @@
     "perlu_jawaban",
     "siap_ditinjau",
     "tayang",
-    "dibatalkan"
+    "dibatalkan",
+    "gagal"
+  ],
+  "pilihan_tindakan": [
+    "hapus",
+    "minta_bukti",
+    "lengkapi",
+    "cocokkan"
   ],
   "pilihan_status_temuan": [
     "berisiko",
@@ -74,6 +81,7 @@
           "pembanding": null,
           "alasan": "Kata superlatif dipakai tanpa bukti.",
           "status": "berisiko",
+          "tindakan": "minta_bukti",
           "saran": "Hapus dari judul.",
           "diperiksa_oleh": "cek_iklan"
         },
@@ -85,6 +93,7 @@
           "pembanding": null,
           "alasan": "Kalimat ini menggambarkan keripik bisa menyembuhkan penyakit.",
           "status": "berisiko",
+          "tindakan": "hapus",
           "saran": "Hapus klaimnya.",
           "diperiksa_oleh": "cek_iklan"
         },
@@ -96,6 +105,7 @@
           "pembanding": null,
           "alasan": "Janji tanpa efek samping tidak disertai keterangan lengkap.",
           "status": "berisiko",
+          "tindakan": "minta_bukti",
           "saran": "Hapus kalimatnya.",
           "diperiksa_oleh": "cek_iklan"
         },
@@ -107,6 +117,7 @@
           "pembanding": "gula",
           "alasan": "Iklan menyebut tanpa tambahan gula, tetapi daftar bahan memuat gula.",
           "status": "berisiko",
+          "tindakan": "cocokkan",
           "saran": "Hapus kalimatnya.",
           "diperiksa_oleh": "cek_iklan"
         },
@@ -118,7 +129,8 @@
           "pembanding": "P-IRT",
           "alasan": "Produk ini memakai izin P-IRT, sedangkan pangan yang mencantumkan klaim tidak bisa mendapat SPP-IRT.",
           "status": "perlu_dicek",
-          "saran": "Hapus klaimnya, atau cek jalur izin MD.",
+          "tindakan": "hapus",
+          "saran": "Hapus klaimnya. Klaim hanya mungkin lewat jalur izin MD.",
           "diperiksa_oleh": "cek_iklan"
         },
         {
@@ -129,6 +141,7 @@
           "pembanding": "halal",
           "alasan": "Keterangan halal tidak terlihat dan penjual menjawab belum bersertifikat.",
           "status": "perlu_dicek",
+          "tindakan": "lengkapi",
           "saran": "Penjual mengecek apakah produknya wajib bersertifikat halal.",
           "diperiksa_oleh": "cek_label"
         }
@@ -136,9 +149,12 @@
       "draf": {
         "versi": 2,
         "judul": "Keripik Tempe Bu Rina 150 g",
-        "deskripsi": "Keripik tempe renyah dengan bawang putih, cocok untuk camilan keluarga. Isi 150 g.",
+        "deskripsi": "Keripik tempe renyah dan gurih dengan bawang putih, cocok untuk camilan keluarga. Isi 150 g.",
         "sisa_temuan": [
           "t6"
+        ],
+        "kata_baru": [
+          "gurih"
         ]
       },
       "keputusan": null,
@@ -262,6 +278,7 @@
           "pembanding": null,
           "alasan": "Kata satu-satunya dipakai tanpa data.",
           "status": "berisiko",
+          "tindakan": "minta_bukti",
           "saran": "Hapus katanya, atau beri datanya.",
           "diperiksa_oleh": "cek_iklan"
         },
@@ -273,6 +290,7 @@
           "pembanding": "izin_edar",
           "alasan": "Nomor izin edar tidak terbaca di foto.",
           "status": "perlu_dicek",
+          "tindakan": "lengkapi",
           "saran": "Unggah foto yang lebih jelas.",
           "diperiksa_oleh": "cek_label"
         }
@@ -350,7 +368,8 @@
         "versi": 1,
         "judul": "Kue Kering Keju Melati",
         "deskripsi": "Kue kering keju, renyah dan gurih. Isi 250 g.",
-        "sisa_temuan": []
+        "sisa_temuan": [],
+        "kata_baru": []
       },
       "keputusan": {
         "pilihan": "setuju",
@@ -393,6 +412,67 @@
           "tool": "ajukan_tayang",
           "ringkasan": "Penjual setuju, produk ditayangkan",
           "status": "berhasil"
+        }
+      ]
+    },
+    {
+      "id": "demo-4",
+      "status": "gagal",
+      "putaran": 1,
+      "foto": [
+        "/contoh/keripik-pisang.jpg"
+      ],
+      "iklan": {
+        "judul": "Keripik Pisang Dapur Sari",
+        "deskripsi": "Keripik pisang manis dan renyah. Isi 100 g."
+      },
+      "kemasan": {
+        "nama_produk": "Keripik Pisang Dapur Sari",
+        "daftar_bahan": [
+          "pisang",
+          "minyak goreng",
+          "gula"
+        ],
+        "berat_bersih": "100 g",
+        "produsen": "Dapur Sari (fiktif), Lumajang",
+        "halal": "ada",
+        "produksi": "15-12-2026 / KP07",
+        "kedaluwarsa": "15-04-2027",
+        "izin_edar": {
+          "jenis": "P-IRT",
+          "nomor": "P-IRT 0000000000000-02 (fiktif)"
+        },
+        "asal_bahan": null,
+        "dikonfirmasi_penjual": true
+      },
+      "pertanyaan": [],
+      "temuan": [],
+      "draf": null,
+      "keputusan": null,
+      "langkah": [
+        {
+          "urutan": 1,
+          "tool": "baca_kemasan",
+          "ringkasan": "Membaca 8 dari 9 keterangan",
+          "status": "berhasil"
+        },
+        {
+          "urutan": 2,
+          "tool": "cek_label",
+          "ringkasan": "Keterangan yang selalu wajib sudah lengkap",
+          "status": "berhasil"
+        },
+        {
+          "urutan": 3,
+          "tool": "cari_aturan",
+          "ringkasan": "Mengambil semua aturan iklan",
+          "status": "berhasil"
+        },
+        {
+          "urutan": 4,
+          "tool": "cek_iklan",
+          "ringkasan": "Gemini tidak merespons setelah 3 kali dicoba",
+          "status": "gagal"
         }
       ]
     }

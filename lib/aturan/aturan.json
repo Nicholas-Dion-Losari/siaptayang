@@ -1,5 +1,5 @@
 {
-  "versi": "2026-12-29",
+  "versi": "2026-12-29b",
   "catatan": [
     "Ringkasan dengan kata sendiri, bukan kutipan pasal. Cocokkan dengan PDF resmi, lalu ubah sudah_dicocokkan_manual menjadi true.",
     "kata_petunjuk hanya membantu cari_aturan. cek_iklan tetap memeriksa semua aturan, karena klaim halus sering tidak memakai kata petunjuk.",
@@ -63,6 +63,10 @@
       "pengecualian": "Tidak ada pengecualian di huruf ini. Klaim penurunan risiko penyakit diatur terpisah di Pasal 18 dan perlu persetujuan tertulis BPOM.",
       "status_bawaan": "berisiko",
       "arah_perbaikan": "Hapus klaimnya. Ganti dengan rasa, bahan, isi, atau cara saji yang memang ada di data.",
+      "tindakan": {
+        "jenis": "hapus",
+        "cara": "Hapus bagian yang dikutip. Jangan diganti dengan klaim, testimoni, atau nama orang lain."
+      },
       "sudah_dicocokkan_manual": false
     },
     {
@@ -95,6 +99,10 @@
       "pengecualian": "Tidak ada pengecualian tertulis.",
       "status_bawaan": "berisiko",
       "arah_perbaikan": "Hapus ancaman atau akibat buruknya. Sampaikan kegunaan produk secara netral.",
+      "tindakan": {
+        "jenis": "hapus",
+        "cara": "Hapus bagian yang dikutip. Jangan diganti dengan klaim, testimoni, atau nama orang lain."
+      },
       "sudah_dicocokkan_manual": false
     },
     {
@@ -149,6 +157,13 @@
         "P-IRT": "Tandai perlu_dicek, karena pangan yang mencantumkan klaim dikecualikan dari SPP-IRT.",
         "belum_ada": "Tandai perlu_dicek dan minta penjual mengurus izin edar dulu."
       },
+      "tindakan": {
+        "jenis": "minta_bukti",
+        "bukti": "Daftar bahan dan jenis izin edar",
+        "jika_tidak_ada": "hapus",
+        "jika_ada": "Pertahankan dengan status perlu_dicek, karena aplikasi tidak bisa memastikan keaslian bukti.",
+        "khusus_P-IRT": "hapus"
+      },
       "sudah_dicocokkan_manual": false
     },
     {
@@ -182,6 +197,10 @@
       "pengecualian": "Tidak ada pengecualian tertulis.",
       "status_bawaan": "berisiko",
       "arah_perbaikan": "Hapus manfaat kesehatannya. Ganti dengan rasa atau waktu makan.",
+      "tindakan": {
+        "jenis": "hapus",
+        "cara": "Hapus bagian yang dikutip. Jangan diganti dengan klaim, testimoni, atau nama orang lain."
+      },
       "sudah_dicocokkan_manual": false
     },
     {
@@ -212,6 +231,12 @@
       "pengecualian": "Boleh jika disertai keterangan yang lengkap. Bentuk keterangannya tidak dirinci, jadi tandai perlu_dicek jika ada penjelasan.",
       "status_bawaan": "berisiko",
       "arah_perbaikan": "Hapus katanya, atau minta penjual memberi keterangan lengkap.",
+      "tindakan": {
+        "jenis": "minta_bukti",
+        "bukti": "Keterangan lengkap yang mendukung kata aman",
+        "jika_tidak_ada": "hapus",
+        "jika_ada": "Pertahankan dengan status perlu_dicek, karena aplikasi tidak bisa memastikan keaslian bukti."
+      },
       "sudah_dicocokkan_manual": false
     },
     {
@@ -247,6 +272,12 @@
       "status_bawaan": "berisiko",
       "arah_perbaikan": "Ganti dengan kata sifat biasa, atau minta bukti.",
       "catatan": "Jangan mencocokkan awalan ter- secara otomatis, karena kata seperti terbuat dan tersedia bukan superlatif.",
+      "tindakan": {
+        "jenis": "minta_bukti",
+        "bukti": "Sertifikat atau bukti lain yang diakui aturan",
+        "jika_tidak_ada": "hapus",
+        "jika_ada": "Pertahankan dengan status perlu_dicek, karena aplikasi tidak bisa memastikan keaslian bukti."
+      },
       "sudah_dicocokkan_manual": false
     },
     {
@@ -279,6 +310,12 @@
       "status_bawaan": "berisiko",
       "arah_perbaikan": "Hapus katanya, atau minta datanya.",
       "catatan": "Aturannya tidak membahas harga. Untuk kalimat seperti “hanya Rp15.000”, pakai status perlu_dicek.",
+      "tindakan": {
+        "jenis": "minta_bukti",
+        "bukti": "Data yang bisa dipertanggungjawabkan",
+        "jika_tidak_ada": "hapus",
+        "jika_ada": "Pertahankan dengan status perlu_dicek, karena aplikasi tidak bisa memastikan keaslian bukti."
+      },
       "sudah_dicocokkan_manual": false
     },
     {
@@ -312,6 +349,10 @@
       "pengecualian": "Boleh jika klaimnya sudah disetujui saat izin edar terbit.",
       "status_bawaan": "berisiko",
       "arah_perbaikan": "Hapus testimoninya.",
+      "tindakan": {
+        "jenis": "hapus",
+        "cara": "Hapus bagian yang dikutip. Jangan diganti dengan klaim, testimoni, atau nama orang lain."
+      },
       "sudah_dicocokkan_manual": false
     },
     {
@@ -346,6 +387,10 @@
       "pengecualian": "Tidak ada pengecualian tertulis.",
       "status_bawaan": "berisiko",
       "arah_perbaikan": "Hapus rujukan ke tokohnya.",
+      "tindakan": {
+        "jenis": "hapus",
+        "cara": "Hapus bagian yang dikutip. Jangan diganti dengan klaim, testimoni, atau nama orang lain."
+      },
       "sudah_dicocokkan_manual": false
     },
     {
@@ -356,7 +401,7 @@
       "dasar": [
         {
           "sumber": "B",
-          "pasal": "Pasal 14 ayat (1) huruf aq"
+          "pasal": "Pasal 14 ayat (1) huruf qq"
         }
       ],
       "lokasi": [
@@ -377,6 +422,10 @@
       "pengecualian": "Tidak ada pengecualian tertulis.",
       "status_bawaan": "berisiko",
       "arah_perbaikan": "Hapus perbandingannya. Jelaskan produk sendiri saja.",
+      "tindakan": {
+        "jenis": "hapus",
+        "cara": "Hapus bagian yang dikutip. Jangan diganti dengan klaim, testimoni, atau nama orang lain."
+      },
       "sudah_dicocokkan_manual": false
     },
     {
@@ -459,6 +508,10 @@
           "wajib": "jika_dipersyaratkan"
         }
       ],
+      "tindakan": {
+        "jenis": "lengkapi",
+        "cara": "Minta foto sisi lain atau foto label baru. Produk tidak bisa tayang sebelum keterangan yang selalu wajib lengkap."
+      },
       "sudah_dicocokkan_manual": false
     },
     {
@@ -490,6 +543,10 @@
       "pengecualian": "Tidak ada pengecualian tertulis.",
       "status_bawaan": "berisiko",
       "arah_perbaikan": "Samakan iklan dengan isi kemasan yang sudah dikonfirmasi penjual.",
+      "tindakan": {
+        "jenis": "cocokkan",
+        "cara": "Ikuti isi kemasan yang sudah dikonfirmasi penjual. Jika kemasannya yang salah, minta foto label baru."
+      },
       "sudah_dicocokkan_manual": false
     }
   ]
