@@ -1,0 +1,496 @@
+{
+  "versi": "2026-12-29",
+  "catatan": [
+    "Ringkasan dengan kata sendiri, bukan kutipan pasal. Cocokkan dengan PDF resmi, lalu ubah sudah_dicocokkan_manual menjadi true.",
+    "kata_petunjuk hanya membantu cari_aturan. cek_iklan tetap memeriksa semua aturan, karena klaim halus sering tidak memakai kata petunjuk.",
+    "Agen hanya boleh merujuk nomor aturan di berkas ini."
+  ],
+  "sumber": {
+    "A": {
+      "nama": "Peraturan BPOM 1/2022",
+      "tentang": "klaim",
+      "tautan": "https://peraturan.bpk.go.id/Download/218530/Peraturan%20BPOM%20Nomor%201%20Tahun%202022.pdf"
+    },
+    "B": {
+      "nama": "Peraturan BPOM 6/2021",
+      "tentang": "iklan",
+      "tautan": "https://peraturan.bpk.go.id/Download/175146/Peraturan%20BPOM%20Nomor%206%20Tahun%202021.pdf"
+    },
+    "C": {
+      "nama": "Peraturan BPOM 31/2018 sebagaimana diubah Peraturan BPOM 20/2021",
+      "tentang": "label",
+      "tautan": "https://peraturan.bpk.go.id/Download/175158/Peraturan%20BPOM%20Nomor%2020%20Tahun%202021.pdf"
+    },
+    "D": {
+      "nama": "Peraturan BPOM 4/2024",
+      "tentang": "SPP-IRT",
+      "tautan": "https://peraturan.go.id/files/peraturan-bpom-no-4-tahun-2024.pdf"
+    }
+  },
+  "aturan": [
+    {
+      "no": 1,
+      "kode": "KLAIM_PENYAKIT",
+      "judul": "Klaim mencegah, mengobati, atau menyembuhkan penyakit",
+      "ringkasan": "Pangan olahan tidak boleh digambarkan bisa mencegah, mengobati, atau menyembuhkan penyakit.",
+      "dasar": [
+        {
+          "sumber": "A",
+          "pasal": "Pasal 28 huruf g"
+        }
+      ],
+      "lokasi": [
+        "judul",
+        "deskripsi",
+        "kemasan"
+      ],
+      "diperiksa_oleh": "AI",
+      "data_dibutuhkan": [],
+      "kata_petunjuk": [
+        "penyembuh",
+        "menyembuhkan",
+        "obat",
+        "mengobati",
+        "mencegah",
+        "diabetes",
+        "kolesterol",
+        "darah tinggi",
+        "asam urat",
+        "kanker"
+      ],
+      "contoh_berisiko": "Penyembuh diabetes",
+      "contoh_aman": "Keripik tempe renyah dengan bawang putih",
+      "pengecualian": "Tidak ada pengecualian di huruf ini. Klaim penurunan risiko penyakit diatur terpisah di Pasal 18 dan perlu persetujuan tertulis BPOM.",
+      "status_bawaan": "berisiko",
+      "arah_perbaikan": "Hapus klaimnya. Ganti dengan rasa, bahan, isi, atau cara saji yang memang ada di data.",
+      "sudah_dicocokkan_manual": false
+    },
+    {
+      "no": 2,
+      "kode": "KLAIM_KEKHAWATIRAN",
+      "judul": "Klaim yang memanfaatkan kekhawatiran konsumen",
+      "ringkasan": "Klaim tidak boleh memakai rasa takut atau khawatir pembeli untuk menjual.",
+      "dasar": [
+        {
+          "sumber": "A",
+          "pasal": "Pasal 28 huruf e"
+        }
+      ],
+      "lokasi": [
+        "judul",
+        "deskripsi",
+        "kemasan"
+      ],
+      "diperiksa_oleh": "AI",
+      "data_dibutuhkan": [],
+      "kata_petunjuk": [
+        "tanpa ini",
+        "jangan sampai",
+        "menyesal",
+        "bahaya kalau",
+        "stunting"
+      ],
+      "contoh_berisiko": "Tanpa ini anak Anda pasti stunting",
+      "contoh_aman": "Camilan untuk bekal sekolah",
+      "pengecualian": "Tidak ada pengecualian tertulis.",
+      "status_bawaan": "berisiko",
+      "arah_perbaikan": "Hapus ancaman atau akibat buruknya. Sampaikan kegunaan produk secara netral.",
+      "sudah_dicocokkan_manual": false
+    },
+    {
+      "no": 3,
+      "kode": "KLAIM_TANPA_TAMBAHAN_GULA",
+      "judul": "Klaim tanpa penambahan gula tanpa bukti syaratnya, atau klaim pada produk P-IRT",
+      "ringkasan": "Klaim tanpa penambahan gula hanya boleh dipakai jika syarat Lampiran III terpenuhi. Pangan yang mencantumkan klaim juga termasuk yang tidak bisa mendapat SPP-IRT.",
+      "dasar": [
+        {
+          "sumber": "A",
+          "pasal": "Pasal 13 dan Lampiran III"
+        },
+        {
+          "sumber": "D",
+          "pasal": "Pasal 10 huruf f"
+        }
+      ],
+      "lokasi": [
+        "judul",
+        "deskripsi",
+        "kemasan"
+      ],
+      "diperiksa_oleh": "AI dan kode",
+      "data_dibutuhkan": [
+        "daftar_bahan",
+        "jenis_izin_edar"
+      ],
+      "kata_petunjuk": [
+        "tanpa tambahan gula",
+        "tanpa penambahan gula",
+        "tanpa gula tambahan",
+        "no added sugar"
+      ],
+      "contoh_berisiko": "Tanpa tambahan gula",
+      "contoh_aman": "Rasa gurih bawang putih",
+      "pengecualian": "Boleh jika seluruh syarat Lampiran III terpenuhi, misalnya tidak memakai gula, glukosa, madu, atau sirup, dan tidak memakai bahan yang mengandung gula seperti selai atau cokelat manis.",
+      "status_bawaan": "perlu_dicek",
+      "arah_perbaikan": "Tanyakan jenis izin edar dan daftar bahan. Jika syaratnya tidak bisa dibuktikan, hapus klaimnya.",
+      "bahan_penanda_gula": [
+        "gula",
+        "sukrosa",
+        "glukosa",
+        "madu",
+        "sirup",
+        "fruktosa",
+        "selai",
+        "cokelat manis",
+        "manisan buah"
+      ],
+      "cabang_izin_edar": {
+        "MD": "Periksa syarat Lampiran III.",
+        "P-IRT": "Tandai perlu_dicek, karena pangan yang mencantumkan klaim dikecualikan dari SPP-IRT.",
+        "belum_ada": "Tandai perlu_dicek dan minta penjual mengurus izin edar dulu."
+      },
+      "sudah_dicocokkan_manual": false
+    },
+    {
+      "no": 4,
+      "kode": "KLAIM_MENYEHATKAN",
+      "judul": "Klaim menyehatkan atau memulihkan tenaga",
+      "ringkasan": "Iklan tidak boleh menyatakan pangan bisa menyehatkan, memulihkan kesehatan, atau memulihkan tenaga.",
+      "dasar": [
+        {
+          "sumber": "B",
+          "pasal": "Pasal 14 ayat (1) huruf y"
+        }
+      ],
+      "lokasi": [
+        "judul",
+        "deskripsi"
+      ],
+      "diperiksa_oleh": "AI",
+      "data_dibutuhkan": [],
+      "kata_petunjuk": [
+        "menyehatkan",
+        "bikin sehat",
+        "sehat kembali",
+        "bugar",
+        "stamina",
+        "memulihkan tenaga",
+        "menambah energi"
+      ],
+      "contoh_berisiko": "Bikin badan sehat kembali",
+      "contoh_aman": "Camilan renyah untuk sore hari",
+      "pengecualian": "Tidak ada pengecualian tertulis.",
+      "status_bawaan": "berisiko",
+      "arah_perbaikan": "Hapus manfaat kesehatannya. Ganti dengan rasa atau waktu makan.",
+      "sudah_dicocokkan_manual": false
+    },
+    {
+      "no": 5,
+      "kode": "KATA_AMAN",
+      "judul": "Kata “aman” atau “tanpa efek samping” tanpa keterangan lengkap",
+      "ringkasan": "Kata yang menjanjikan keamanan atau ketiadaan efek samping tidak boleh dipakai tanpa keterangan lengkap.",
+      "dasar": [
+        {
+          "sumber": "B",
+          "pasal": "Pasal 14 ayat (1) huruf n"
+        }
+      ],
+      "lokasi": [
+        "judul",
+        "deskripsi"
+      ],
+      "diperiksa_oleh": "AI",
+      "data_dibutuhkan": [],
+      "kata_petunjuk": [
+        "aman",
+        "tidak berbahaya",
+        "tanpa efek samping",
+        "bebas risiko"
+      ],
+      "contoh_berisiko": "100% aman",
+      "contoh_aman": "Simpan di wadah tertutup rapat",
+      "pengecualian": "Boleh jika disertai keterangan yang lengkap. Bentuk keterangannya tidak dirinci, jadi tandai perlu_dicek jika ada penjelasan.",
+      "status_bawaan": "berisiko",
+      "arah_perbaikan": "Hapus katanya, atau minta penjual memberi keterangan lengkap.",
+      "sudah_dicocokkan_manual": false
+    },
+    {
+      "no": 6,
+      "kode": "KATA_SUPERLATIF",
+      "judul": "Kata superlatif tanpa bukti",
+      "ringkasan": "Kata superlatif seperti paling atau terenak butuh bukti, misalnya sertifikat.",
+      "dasar": [
+        {
+          "sumber": "B",
+          "pasal": "Pasal 14 ayat (1) huruf g"
+        }
+      ],
+      "lokasi": [
+        "judul",
+        "deskripsi"
+      ],
+      "diperiksa_oleh": "AI",
+      "data_dibutuhkan": [
+        "bukti_penjual"
+      ],
+      "kata_petunjuk": [
+        "paling",
+        "terbaik",
+        "terenak",
+        "terlezat",
+        "nomor satu",
+        "no. 1"
+      ],
+      "contoh_berisiko": "Keripik terenak di Indonesia",
+      "contoh_aman": "Keripik renyah dan gurih",
+      "pengecualian": "Boleh jika ada sertifikat atau bukti lain yang diakui aturan.",
+      "status_bawaan": "berisiko",
+      "arah_perbaikan": "Ganti dengan kata sifat biasa, atau minta bukti.",
+      "catatan": "Jangan mencocokkan awalan ter- secara otomatis, karena kata seperti terbuat dan tersedia bukan superlatif.",
+      "sudah_dicocokkan_manual": false
+    },
+    {
+      "no": 7,
+      "kode": "KATA_SATU_SATUNYA",
+      "judul": "“Satu-satunya”, “hanya”, atau “cuma” tanpa data",
+      "ringkasan": "Kata satu-satunya, hanya, cuma, dan yang sejenis butuh data yang bisa dipertanggungjawabkan.",
+      "dasar": [
+        {
+          "sumber": "B",
+          "pasal": "Pasal 14 ayat (1) huruf h"
+        }
+      ],
+      "lokasi": [
+        "judul",
+        "deskripsi"
+      ],
+      "diperiksa_oleh": "AI",
+      "data_dibutuhkan": [
+        "bukti_penjual"
+      ],
+      "kata_petunjuk": [
+        "satu-satunya",
+        "hanya",
+        "cuma"
+      ],
+      "contoh_berisiko": "Satu-satunya sambal alami",
+      "contoh_aman": "Sambal dari cabai dan bawang",
+      "pengecualian": "Boleh jika ada data yang bisa dipertanggungjawabkan.",
+      "status_bawaan": "berisiko",
+      "arah_perbaikan": "Hapus katanya, atau minta datanya.",
+      "catatan": "Aturannya tidak membahas harga. Untuk kalimat seperti “hanya Rp15.000”, pakai status perlu_dicek.",
+      "sudah_dicocokkan_manual": false
+    },
+    {
+      "no": 8,
+      "kode": "TESTIMONI_KLAIM",
+      "judul": "Testimoni tentang klaim yang belum disetujui",
+      "ringkasan": "Testimoni tentang gizi, kesehatan, atau klaim lain tidak boleh dipakai jika klaimnya belum disetujui saat izin edar terbit.",
+      "dasar": [
+        {
+          "sumber": "B",
+          "pasal": "Pasal 14 ayat (1) huruf o"
+        }
+      ],
+      "lokasi": [
+        "judul",
+        "deskripsi"
+      ],
+      "diperiksa_oleh": "AI",
+      "data_dibutuhkan": [
+        "jenis_izin_edar"
+      ],
+      "kata_petunjuk": [
+        "testimoni",
+        "kata bu",
+        "kata pak",
+        "kata pelanggan",
+        "sudah terbukti"
+      ],
+      "contoh_berisiko": "Kata Bu Ani, kolesterolnya turun",
+      "contoh_aman": "Isi 150 g, cocok untuk berdua",
+      "pengecualian": "Boleh jika klaimnya sudah disetujui saat izin edar terbit.",
+      "status_bawaan": "berisiko",
+      "arah_perbaikan": "Hapus testimoninya.",
+      "sudah_dicocokkan_manual": false
+    },
+    {
+      "no": 9,
+      "kode": "SEOLAH_AHLI",
+      "judul": "Pernyataan seolah dari tenaga kesehatan, tokoh agama, atau pejabat",
+      "ringkasan": "Iklan tidak boleh memuat pernyataan yang seolah datang dari tenaga kesehatan, tokoh agama, atau pejabat.",
+      "dasar": [
+        {
+          "sumber": "B",
+          "pasal": "Pasal 14 ayat (1) huruf aa"
+        }
+      ],
+      "lokasi": [
+        "judul",
+        "deskripsi"
+      ],
+      "diperiksa_oleh": "AI",
+      "data_dibutuhkan": [],
+      "kata_petunjuk": [
+        "dokter",
+        "ahli gizi",
+        "bidan",
+        "ustaz",
+        "kiai",
+        "pendeta",
+        "pejabat",
+        "menteri"
+      ],
+      "contoh_berisiko": "Direkomendasikan dokter",
+      "contoh_aman": "Dikemas dalam isi 100 g",
+      "pengecualian": "Tidak ada pengecualian tertulis.",
+      "status_bawaan": "berisiko",
+      "arah_perbaikan": "Hapus rujukan ke tokohnya.",
+      "sudah_dicocokkan_manual": false
+    },
+    {
+      "no": 10,
+      "kode": "MERENDAHKAN_PANGAN_LAIN",
+      "judul": "Merendahkan pangan lain",
+      "ringkasan": "Iklan tidak boleh melecehkan atau merendahkan pangan lain, secara langsung maupun tidak.",
+      "dasar": [
+        {
+          "sumber": "B",
+          "pasal": "Pasal 14 ayat (1) huruf aq"
+        }
+      ],
+      "lokasi": [
+        "judul",
+        "deskripsi"
+      ],
+      "diperiksa_oleh": "AI",
+      "data_dibutuhkan": [],
+      "kata_petunjuk": [
+        "merek lain",
+        "produk lain",
+        "yang lain",
+        "kompetitor",
+        "sebelah"
+      ],
+      "contoh_berisiko": "Merek lain penuh bahan kimia",
+      "contoh_aman": "Dibuat dari tempe dan bawang putih",
+      "pengecualian": "Tidak ada pengecualian tertulis.",
+      "status_bawaan": "berisiko",
+      "arah_perbaikan": "Hapus perbandingannya. Jelaskan produk sendiri saja.",
+      "sudah_dicocokkan_manual": false
+    },
+    {
+      "no": 11,
+      "kode": "LABEL_TIDAK_LENGKAP",
+      "judul": "Keterangan wajib di label tidak lengkap",
+      "ringkasan": "Label paling sedikit memuat sembilan keterangan. Dua di antaranya hanya wajib untuk produk tertentu.",
+      "dasar": [
+        {
+          "sumber": "C",
+          "pasal": "Pasal 5 ayat (1)"
+        }
+      ],
+      "lokasi": [
+        "kemasan"
+      ],
+      "diperiksa_oleh": "kode",
+      "data_dibutuhkan": [
+        "hasil_baca_kemasan"
+      ],
+      "kata_petunjuk": [],
+      "contoh_berisiko": "Kedaluwarsa tidak terlihat",
+      "contoh_aman": "Semua keterangan terbaca di foto",
+      "pengecualian": "Halal dan asal usul bahan hanya bagi yang dipersyaratkan.",
+      "status_bawaan": "perlu_dicek",
+      "arah_perbaikan": "Minta foto sisi kemasan lain. Jika memang tidak ada, penjual harus memperbaiki labelnya dulu.",
+      "keterangan_wajib": [
+        {
+          "huruf": "a",
+          "kunci": "nama_produk",
+          "label": "Nama produk",
+          "wajib": "selalu"
+        },
+        {
+          "huruf": "b",
+          "kunci": "daftar_bahan",
+          "label": "Daftar bahan yang digunakan",
+          "wajib": "selalu"
+        },
+        {
+          "huruf": "c",
+          "kunci": "berat_bersih",
+          "label": "Berat bersih atau isi bersih",
+          "wajib": "selalu"
+        },
+        {
+          "huruf": "d",
+          "kunci": "produsen",
+          "label": "Nama dan alamat produsen atau importir",
+          "wajib": "selalu"
+        },
+        {
+          "huruf": "e",
+          "kunci": "halal",
+          "label": "Halal",
+          "wajib": "jika_dipersyaratkan"
+        },
+        {
+          "huruf": "f",
+          "kunci": "produksi",
+          "label": "Tanggal dan kode produksi",
+          "wajib": "selalu"
+        },
+        {
+          "huruf": "g",
+          "kunci": "kedaluwarsa",
+          "label": "Keterangan kedaluwarsa",
+          "wajib": "selalu"
+        },
+        {
+          "huruf": "h",
+          "kunci": "izin_edar",
+          "label": "Nomor izin edar",
+          "wajib": "selalu"
+        },
+        {
+          "huruf": "i",
+          "kunci": "asal_bahan",
+          "label": "Asal usul bahan pangan tertentu",
+          "wajib": "jika_dipersyaratkan"
+        }
+      ],
+      "sudah_dicocokkan_manual": false
+    },
+    {
+      "no": 12,
+      "kode": "IKLAN_BEDA_KEMASAN",
+      "judul": "Iklan tidak cocok dengan kemasan",
+      "ringkasan": "Isi iklan harus benar, tidak menyesatkan, dan sesuai dengan label yang disetujui.",
+      "dasar": [
+        {
+          "sumber": "B",
+          "pasal": "Pasal 3 ayat (2) dan (4)"
+        },
+        {
+          "sumber": "A",
+          "pasal": "Pasal 4"
+        }
+      ],
+      "lokasi": [
+        "judul",
+        "deskripsi"
+      ],
+      "diperiksa_oleh": "AI dan kode",
+      "data_dibutuhkan": [
+        "hasil_baca_kemasan"
+      ],
+      "kata_petunjuk": [],
+      "contoh_berisiko": "Iklan “tanpa gula”, komposisi memuat gula",
+      "contoh_aman": "Iklan dan kemasan sama-sama menulis isi 150 g",
+      "pengecualian": "Tidak ada pengecualian tertulis.",
+      "status_bawaan": "berisiko",
+      "arah_perbaikan": "Samakan iklan dengan isi kemasan yang sudah dikonfirmasi penjual.",
+      "sudah_dicocokkan_manual": false
+    }
+  ]
+}
