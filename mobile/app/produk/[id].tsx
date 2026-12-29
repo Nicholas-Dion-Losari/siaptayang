@@ -1,82 +1,148 @@
-// Versi awal: semua bagian sudah tampil. Ganti satu per satu dengan komponen di folder components.
-import { Stack, useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { ambilProduk, jalankanSampaiBerhenti, keteranganKurang, kirimKeputusan, type Produk } from "../../lib/data";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Pressable, ScrollView, Text, View } from "react-native";
+import { KartuDraf } from "../../components/KartuDraf";
+import { KartuKemasan } from "../../components/KartuKemasan";
+import { KartuPertanyaan } from "../../components/KartuPertanyaan";
+import {
+  ambilProduk, jalankanSampaiBerhenti, keteranganKurang, kirimJawaban, kirimKeputusan, koreksiKemasan, perluDiperiksa,
+  tungguPanggilan, ubahDraf, type Produk,
+} from "../../lib/data";
+import { g } from "../../lib/gaya";
 
 export default function LayarProduk() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
   const [produk, setProduk] = useState<Produk | null>(null);
   const [galat, setGalat] = useState("");
-  const [sudahDiperiksa, setSudahDiperiksa] = useState(false);
-  const catat = (e: Error) => setGalat(e.message);
+  const [sibuk, setSibuk] = useState(false);
+  const [versiDiperiksa, setVersiDiperiksa] = useState<number | null>(null);
+  const [tanyaBatal, setTanyaBatal] = useState(false);
+  const kendali = useRef(new AbortController());
 
-  useEffect(() => {
-    ambilProduk(id)
-      .then((p) => {
-        setProduk(p);
-        // Lanjutkan pemeriksaan yang terputus, misalnya karena aplikasi ditutup.
-        if (p.status === "diperiksa") return jalankanSampaiBerhenti(id, setProduk);
-      })
-      .catch((e: Error) => setGalat(e.message));
+  /** Semua aksi lewat sini. Kalau hasilnya "baru" atau "diperiksa", pemeriksaan langsung dilanjutkan. */
+  const jalankan = useCallback(async (kerja: () => Promise<Produk>, paksaPeriksa = false): Promise<boolean> => {
+    const sinyal = kendali.current.signal;
+    let tersimpan = false;
+    setSibuk(true);
+    setGalat("");
+    try {
+      const p = await kerja();
+      tersimpan = true;
+      if (sinyal.aborted) return true;
+      setProduk(p);
+      if (paksaPeriksa || perluDiperiksa(p)) await jalankanSampaiBerhenti(id, setProduk, sinyal);
+    } catch (e) {
+      if (!sinyal.aborted) setGalat((e as Error).message);
+    } finally {
+      if (!sinyal.aborted) setSibuk(false);
+    }
+    return tersimpan;
   }, [id]);
 
-  if (galat) return <Text accessibilityRole="alert" style={g.layar}>{galat}</Text>;
-  if (!produk) return <Text style={g.layar}>Memuat...</Text>;
+  useEffect(() => {
+    const ini = new AbortController();
+    kendali.current = ini;
+    void jalankan(() => ambilProduk(id));
+    return () => ini.abort();
+  }, [id, jalankan]);
 
-  const { draf } = produk;
+  function batalkan() {
+    kendali.current.abort();
+    kendali.current = new AbortController();
+    setTanyaBatal(false);
+    void jalankan(async () => {
+      await tungguPanggilan(id);
+      const terbaru = await ambilProduk(id);
+      return kirimKeputusan(id, "batal", terbaru.draf?.versi ?? 0);
+    });
+  }
+
+  const judulLayar = <Stack.Screen options={{ title: "Hasil pemeriksaan" }} />;
+  if (!produk) {
+    return (
+      <View style={g.layar}>
+        {judulLayar}
+        <Text accessibilityRole={galat ? "alert" : undefined}>{galat || "Memuat..."}</Text>
+        {galat !== "" && <Pressable style={g.tombol} onPress={() => jalankan(() => ambilProduk(id))}><Text>Coba lagi</Text></Pressable>}
+      </View>
+    );
+  }
+
+  const { draf, status } = produk;
+  const selesai = status === "tayang" || status === "dibatalkan";
+  const bisaUbah = !sibuk && (status === "perlu_jawaban" || status === "siap_ditinjau");
   const kurang = keteranganKurang(produk.kemasan);
   const kataBaru = draf?.kata_baru ?? [];
+  const sudahDiperiksa = draf !== null && versiDiperiksa === draf.versi;
   const bisaSetuju =
-    produk.status === "siap_ditinjau" && draf !== null && kurang.length === 0 && (kataBaru.length === 0 || sudahDiperiksa);
+    !sibuk && status === "siap_ditinjau" && draf !== null && kurang.length === 0 && (kataBaru.length === 0 || sudahDiperiksa);
 
   return (
-    <ScrollView contentContainerStyle={g.layar}>
-      <Stack.Screen options={{ title: "Hasil pemeriksaan" }} />
+    <ScrollView contentContainerStyle={g.layar} keyboardShouldPersistTaps="handled">
+      {judulLayar}
       <Text style={g.judul}>{produk.iklan.judul}</Text>
-      <Text>Status: {produk.status}</Text>
-      {produk.status === "gagal" && (
-        <View accessibilityRole="alert">
-          <Text>Pemeriksaan gagal. Datamu masih tersimpan.</Text>
-          <Pressable style={g.tombol} onPress={() => jalankanSampaiBerhenti(id, setProduk).catch(catat)}><Text>Coba lagi</Text></Pressable>
-        </View>
+      <Text testID="status">Status: {status}</Text>
+      {sibuk && perluDiperiksa(produk) && <Text>Agen sedang memeriksa...</Text>}
+      {galat !== "" && <Text accessibilityRole="alert">{galat}</Text>}
+      {status === "gagal" && <Text accessibilityRole="alert">Pemeriksaan gagal. Datamu masih tersimpan.</Text>}
+      {!sibuk && (status === "gagal" || perluDiperiksa(produk)) && (
+        <Pressable accessibilityRole="button" style={g.tombol} onPress={() => jalankan(() => ambilProduk(id), status === "gagal")}><Text>Coba lagi</Text></Pressable>
       )}
 
-      <Text style={g.sub}>Pertanyaan agen</Text>
-      {produk.pertanyaan.map((q) => <Text key={q.id}>{q.teks} ({q.jawaban ?? "belum dijawab"})</Text>)}
+      {produk.pertanyaan.length > 0 && <Text style={g.sub}>Pertanyaan agen</Text>}
+      {produk.pertanyaan.map((q) => (
+        <KartuPertanyaan key={q.id} pertanyaan={q} bisaJawab={bisaUbah} saatJawab={(j) => void jalankan(() => kirimJawaban(id, q.id, j))} />
+      ))}
+
+      <Text style={g.sub}>Isi kemasan</Text>
+      <KartuKemasan kemasan={produk.kemasan} bisaUbah={bisaUbah} saatSimpan={(k) => jalankan(() => koreksiKemasan(id, k))} />
 
       <Text style={g.sub}>Temuan</Text>
+      {produk.temuan.length === 0 && <Text>{perluDiperiksa(produk) ? "Belum ada hasil." : "Tidak ada temuan."}</Text>}
       {produk.temuan.map((t) => (
         <Text key={t.id} testID="temuan">Aturan {t.aturan_no}, {t.status}: {t.kutipan ?? t.pembanding}. {t.alasan} Tindakan: {t.tindakan}.</Text>
       ))}
 
       <Text style={g.sub}>Versi baru</Text>
-      <Text>{draf ? `${draf.judul}: ${draf.deskripsi}` : "Belum ada draf."}</Text>
-      {kataBaru.length > 0 && (
-        <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: sudahDiperiksa }} style={g.tombol} onPress={() => setSudahDiperiksa(!sudahDiperiksa)}>
+      {draf
+        ? <KartuDraf draf={draf} bisaUbah={bisaUbah && status === "siap_ditinjau"} saatSimpan={(j, d) => jalankan(() => ubahDraf(id, j, d))} />
+        : <Text>Belum ada draf.</Text>}
+      {!selesai && draf && kataBaru.length > 0 && (
+        <Pressable
+          accessibilityRole="checkbox" accessibilityState={{ checked: sudahDiperiksa }} style={g.tombol}
+          onPress={() => setVersiDiperiksa(sudahDiperiksa ? null : draf.versi)}
+        >
           <Text>{sudahDiperiksa ? "☑" : "☐"} Kata baru dari AI: {kataBaru.join(", ")}. Saya sudah memeriksa bahwa ini benar.</Text>
         </Pressable>
       )}
-      {kurang.length > 0 && <Text accessibilityRole="alert">Belum bisa tayang. Label kurang: {kurang.join(", ")}.</Text>}
-      <Pressable
-        accessibilityRole="button" testID="setuju" style={[g.utama, !bisaSetuju && g.mati]} disabled={!bisaSetuju}
-        onPress={() => draf && kirimKeputusan(id, "setuju", draf.versi, sudahDiperiksa).then(setProduk).catch(catat)}
-      >
-        <Text style={g.teksUtama}>Setujui dan tayangkan</Text>
-      </Pressable>
+
+      {!selesai && (
+        <>
+          {kurang.length > 0 && !perluDiperiksa(produk) && <Text accessibilityRole="alert">Belum bisa tayang. Label kurang: {kurang.join(", ")}.</Text>}
+          <Pressable
+            accessibilityRole="button" testID="setuju" style={[g.utama, !bisaSetuju && g.mati]} disabled={!bisaSetuju}
+            onPress={() => draf && jalankan(() => kirimKeputusan(id, "setuju", draf.versi, sudahDiperiksa))}
+          >
+            <Text style={g.teksUtama}>Setujui dan tayangkan</Text>
+          </Pressable>
+          {tanyaBatal ? (
+            <View style={g.kotak}>
+              <Text>Batalkan produk ini? Produk tidak akan tayang.</Text>
+              <View style={g.baris}>
+                <Pressable accessibilityRole="button" style={g.tombol} onPress={batalkan}><Text>Ya, batalkan</Text></Pressable>
+                <Pressable accessibilityRole="button" style={g.tombol} onPress={() => setTanyaBatal(false)}><Text>Tidak jadi</Text></Pressable>
+              </View>
+            </View>
+          ) : (
+            <Pressable accessibilityRole="button" style={g.tombol} onPress={() => setTanyaBatal(true)}><Text>Batalkan produk</Text></Pressable>
+          )}
+        </>
+      )}
+      {status === "tayang" && <Pressable accessibilityRole="button" style={g.utama} onPress={() => router.push("/toko")}><Text style={g.teksUtama}>Lihat di toko</Text></Pressable>}
 
       <Text style={g.sub}>Riwayat agen</Text>
       {produk.langkah.map((l) => <Text key={l.urutan} testID="langkah">{l.urutan}. {l.tool}: {l.ringkasan} ({l.status})</Text>)}
     </ScrollView>
   );
 }
-
-const g = StyleSheet.create({
-  layar: { padding: 16, gap: 10 },
-  judul: { fontSize: 22, fontWeight: "700" },
-  sub: { fontSize: 16, fontWeight: "600", marginTop: 12 },
-  tombol: { borderWidth: 1, borderColor: "#999", borderRadius: 8, padding: 12, minHeight: 48, justifyContent: "center" },
-  utama: { backgroundColor: "#111", borderRadius: 8, padding: 14, minHeight: 48, alignItems: "center" },
-  teksUtama: { color: "#fff", fontWeight: "600" },
-  mati: { opacity: 0.4 },
-});

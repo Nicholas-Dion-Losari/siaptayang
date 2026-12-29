@@ -1,8 +1,13 @@
-import * as ImagePicker from "expo-image-picker";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
-import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { unggahProduk, type FotoLokal } from "../lib/data";
+import { Image, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { PAKAI_CONTOH, unggahProduk } from "../lib/data";
+import { MAKS_FOTO, pilihFoto, type FotoLokal } from "../lib/foto";
+import { g } from "../lib/gaya";
+
+const CONTOH = PAKAI_CONTOH
+  ? [["demo-1", "Contoh 1: ada temuan"], ["demo-2", "Contoh 2: perlu jawaban"], ["demo-3", "Contoh 3: sudah tayang"], ["demo-4", "Contoh 4: pemeriksaan gagal"]]
+  : [["demo-1", "Coba contoh"]];
 
 export default function LayarUnggah() {
   const router = useRouter();
@@ -10,62 +15,60 @@ export default function LayarUnggah() {
   const [judul, setJudul] = useState("");
   const [deskripsi, setDeskripsi] = useState("");
   const [galat, setGalat] = useState("");
+  const [mengirim, setMengirim] = useState(false);
+  const sisa = MAKS_FOTO - foto.length;
 
   async function ambilFoto(dari: "kamera" | "galeri") {
     setGalat("");
-    if (dari === "kamera") {
-      const izin = await ImagePicker.requestCameraPermissionsAsync();
-      if (!izin.granted) return setGalat("Izinkan kamera, atau pilih foto dari galeri.");
-    }
-    const hasil = dari === "kamera"
-      ? await ImagePicker.launchCameraAsync({ quality: 0.7 })
-      : await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], quality: 0.7, allowsMultipleSelection: true });
-    if (hasil.canceled) return;
-    setFoto((lama) => [...lama, ...hasil.assets.map((a, i) => ({
-      uri: a.uri, nama: a.fileName ?? `kemasan-${lama.length + i + 1}.jpg`, tipe: a.mimeType ?? "image/jpeg",
-    }))]);
-  }
-
-  async function kirim() {
     try {
-      const { id } = await unggahProduk(foto, judul, deskripsi);
-      router.push(`/produk/${id}`);
+      const baru = await pilihFoto(dari, sisa);
+      setFoto((lama) => [...lama, ...baru].slice(0, MAKS_FOTO));
     } catch (e) {
       setGalat((e as Error).message);
     }
   }
 
-  const lengkap = foto.length > 0 && judul.trim() !== "" && deskripsi.trim() !== "";
+  async function kirim() {
+    setGalat("");
+    setMengirim(true);
+    try {
+      const { id } = await unggahProduk(foto, judul.trim(), deskripsi.trim());
+      router.push(`/produk/${id}`);
+    } catch (e) {
+      setGalat((e as Error).message);
+    } finally {
+      setMengirim(false);
+    }
+  }
+
+  const bisaKirim = !mengirim && foto.length > 0 && judul.trim() !== "" && deskripsi.trim() !== "";
 
   return (
     <ScrollView contentContainerStyle={g.layar} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: "Rapiklan" }} />
       <Text style={g.judul}>Rapikan iklanmu sebelum tayang</Text>
       <View style={g.baris}>
-        <Pressable style={g.tombol} onPress={() => ambilFoto("kamera")}><Text>Potret kemasan</Text></Pressable>
-        <Pressable style={g.tombol} onPress={() => ambilFoto("galeri")}><Text>Pilih dari galeri</Text></Pressable>
+        <Pressable accessibilityRole="button" style={[g.tombol, sisa === 0 && g.mati]} disabled={sisa === 0} onPress={() => ambilFoto("kamera")}><Text>Potret kemasan</Text></Pressable>
+        <Pressable accessibilityRole="button" style={[g.tombol, sisa === 0 && g.mati]} disabled={sisa === 0} onPress={() => ambilFoto("galeri")}><Text>Pilih dari galeri</Text></Pressable>
       </View>
-      <View style={g.baris}>{foto.map((f) => <Image key={f.uri} source={{ uri: f.uri }} style={g.foto} />)}</View>
+      <Text>{foto.length} dari {MAKS_FOTO} foto. Foto semua sisi kemasan. Ketuk foto untuk menghapusnya.</Text>
+      <View style={g.baris}>
+        {foto.map((f, i) => (
+          <Pressable key={`${f.uri}-${i}`} accessibilityRole="button" accessibilityLabel={`Hapus foto ${i + 1}`} onPress={() => setFoto(foto.filter((_, n) => n !== i))}>
+            <Image source={{ uri: f.uri }} style={g.foto} />
+          </Pressable>
+        ))}
+      </View>
       <TextInput style={g.isian} placeholder="Judul iklan" value={judul} onChangeText={setJudul} />
       <TextInput style={[g.isian, g.tinggi]} placeholder="Deskripsi iklan" value={deskripsi} onChangeText={setDeskripsi} multiline />
       {galat !== "" && <Text accessibilityRole="alert">{galat}</Text>}
-      <Pressable style={[g.utama, !lengkap && g.mati]} disabled={!lengkap} onPress={kirim}>
-        <Text style={g.teksUtama}>Siapkan produk ini untuk tayang</Text>
+      <Pressable accessibilityRole="button" style={[g.utama, !bisaKirim && g.mati]} disabled={!bisaKirim} onPress={kirim}>
+        <Text style={g.teksUtama}>{mengirim ? "Mengirim foto..." : "Siapkan produk ini untuk tayang"}</Text>
       </Pressable>
-      <Pressable style={g.tombol} onPress={() => router.push("/produk/demo-1")}><Text>Coba contoh</Text></Pressable>
+      {CONTOH.map(([id, nama]) => (
+        <Pressable key={id} accessibilityRole="button" style={g.tombol} onPress={() => router.push(`/produk/${id}`)}><Text>{nama}</Text></Pressable>
+      ))}
+      <Pressable accessibilityRole="button" style={g.tombol} onPress={() => router.push("/toko")}><Text>Lihat toko simulasi</Text></Pressable>
     </ScrollView>
   );
 }
-
-const g = StyleSheet.create({
-  layar: { padding: 16, gap: 16 },
-  judul: { fontSize: 22, fontWeight: "700" },
-  baris: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  tombol: { borderWidth: 1, borderColor: "#999", borderRadius: 8, padding: 12, minHeight: 48, justifyContent: "center", alignItems: "center" },
-  foto: { width: 88, height: 88, borderRadius: 8 },
-  isian: { borderWidth: 1, borderColor: "#999", borderRadius: 8, padding: 12, fontSize: 16 },
-  tinggi: { minHeight: 120, textAlignVertical: "top" },
-  utama: { backgroundColor: "#111", borderRadius: 8, padding: 14, minHeight: 48, alignItems: "center" },
-  teksUtama: { color: "#fff", fontWeight: "600" },
-  mati: { opacity: 0.4 },
-});

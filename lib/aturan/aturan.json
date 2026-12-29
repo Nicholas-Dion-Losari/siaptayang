@@ -154,6 +154,7 @@
       ],
       "cabang_izin_edar": {
         "MD": "Periksa syarat Lampiran III.",
+        "ML": "Periksa syarat Lampiran III, sama seperti MD.",
         "P-IRT": "Tandai perlu_dicek, karena pangan yang mencantumkan klaim dikecualikan dari SPP-IRT.",
         "belum_ada": "Tandai perlu_dicek dan minta penjual mengurus izin edar dulu."
       },
