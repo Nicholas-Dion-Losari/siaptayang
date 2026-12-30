@@ -13,3 +13,7 @@ Penanggung jawab backend: Keenan. Alat: Claude Code (Claude Sonnet 5.6).
 | 29 Des 2026 | `lib/agen/uji-foto.mjs` | Menulis skrip pembanding model untuk membaca foto kemasan. |
 | 30 Des 2026 | `lib/agen/uji-foto.mjs` | Menambah uji berulang untuk memeriksa konsistensi bacaan. |
 | 30 Des 2026 | `lib/agen/RENCANA-baca-kemasan.md` | Menuliskan rencana `baca_kemasan` dari keputusan Keenan, serta usul teknis. |
+| 30 Des 2026 | `lib/agen/uji-database.mjs` | Menambah uji untuk `pengaman-tambahan.sql`. |
+| 30 Des 2026 | `app/api/produk`, `app/api/_lib` | Menulis `POST /api/produk`, `GET /api/produk/:id`, CORS, pemeriksaan foto, dan salinan contoh. |
+| 30 Des 2026 | `app/api/_tes`, `vitest.config.mts` | Menulis tes Vitest dengan Supabase tiruan. |
+| 30 Des 2026 | `lib/agen/penyimpanan.mjs`, `lib/agen/siapkan-bucket.mjs` | Menulis pengaturan dan skrip pembuatan bucket foto privat. |

@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
     "cek": "node --env-file=.env.local lib/agen/cek-koneksi.mjs",
+    "siapkan": "node --env-file=.env.local lib/agen/siapkan-bucket.mjs",
     "uji:db": "node --env-file=.env.local lib/agen/uji-database.mjs",
     "uji:foto": "node --env-file=.env.local lib/agen/uji-foto.mjs"
   },
