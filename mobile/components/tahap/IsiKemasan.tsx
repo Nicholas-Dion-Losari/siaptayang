@@ -7,6 +7,7 @@ import { Kartu, Pesan, Stabilo, Teks } from "../dasar";
 import { ContohIzin } from "../gambar";
 import { Halaman } from "../Halaman";
 import { gayaIsian } from "../isian";
+import { Yakin } from "../Lembar";
 
 type Props = { produk: Produk; sibuk: boolean; galat: string; kembali: () => void; saatSimpan: (kemasan: Kemasan) => void };
 type KunciTeks = "nama_produk" | "daftar_bahan" | "berat_bersih" | "produsen" | "produksi" | "kedaluwarsa" | "asal_bahan";
@@ -17,8 +18,10 @@ const BARIS: [KunciTeks | "izin_edar" | "halal", string][] = [
   ["produksi", "Tanggal dan kode produksi"], ["halal", "Keterangan halal"], ["asal_bahan", "Asal bahan tertentu"],
 ];
 const BOLEH_KOSONG = ["halal", "asal_bahan"];
-/** Koma di dalam kurung tidak memisahkan bahan: "bumbu (garam, gula)" tetap satu. */
-const pecahBahan = (teks: string) => teks.split(/[,\n](?![^()]*\))/).map((b) => b.trim()).filter(Boolean);
+/** Koma di dalam kurung dan di angka desimal tidak memisahkan bahan: "bumbu (garam, gula)" dan "garam 1,5%" tetap satu. */
+const pecahBahan = (teks: string) => teks.split(/(?:(?<!\d),|,(?!\d)|[;\n])(?![^()]*\))/).map((b) => b.trim()).filter(Boolean);
+/** Nomor tanpa huruf ditampilkan bersama jenisnya, supaya jenis yang salah baca ikut terlihat. */
+const tulisIzin = ({ jenis, nomor }: { jenis: string; nomor: string }) => (/[a-z]/i.test(nomor) ? nomor : `${IZIN[jenis]?.nama ?? jenis} ${nomor}`);
 
 export function IsiKemasan({ produk, sibuk, galat, kembali, saatSimpan }: Props) {
   // Jenis izin yang sudah dijawab di pertanyaan tidak perlu dipilih lagi.
@@ -26,17 +29,25 @@ export function IsiKemasan({ produk, sibuk, galat, kembali, saatSimpan }: Props)
   const [isi, setIsi] = useState<Kemasan>({
     ...produk.kemasan, izin_edar: produk.kemasan.izin_edar ?? (jenisDijawab ? { jenis: jenisDijawab, nomor: "" } : null),
   });
-  const [bahan, setBahan] = useState(isi.daftar_bahan?.join(", ") ?? "");
+  const bahanAwal = produk.kemasan.daftar_bahan?.join(", ") ?? "";
+  const [bahan, setBahan] = useState(bahanAwal);
   const [terbuka, setTerbuka] = useState<string | null>(null);
   const [pesan, setPesan] = useState("");
+  const [tanya, setTanya] = useState<{ kemasan: Kemasan; kosong: string[] } | null>(null);
+  // Yang belum terbaca ditaruh paling atas, supaya tidak terlewat di bawah daftar yang panjang.
+  const [baris] = useState(() => {
+    const hilang = (k: (typeof BARIS)[number][0]) => !BOLEH_KOSONG.includes(k) && !produk.kemasan[k];
+    return [...BARIS.filter(([k]) => hilang(k)), ...BARIS.filter(([k]) => !hilang(k))];
+  });
 
   const kurang = keteranganKurang(produk.kemasan);
   const sudahDisimpan = produk.kemasan.dikonfirmasi_penjual;
   const izin = isi.izin_edar;
+  const catatan = produk.langkah.filter((l) => l.tool === "baca_kemasan").at(-1)?.ringkasan;
 
   const nilai = (kunci: (typeof BARIS)[number][0]) => {
     if (kunci === "daftar_bahan") return bahan.trim();
-    if (kunci === "izin_edar") return izin?.nomor.trim() ? izin.nomor : "";
+    if (kunci === "izin_edar") return izin?.nomor.trim() ? tulisIzin(izin) : "";
     if (kunci === "halal") return isi.halal ? "Ada" : "";
     return isi[kunci]?.trim() ?? "";
   };
@@ -47,7 +58,7 @@ export function IsiKemasan({ produk, sibuk, galat, kembali, saatSimpan }: Props)
       return setPesan("Nomor izinnya belum diisi. Isi dulu, atau pilih “Belum ada izin”.");
     }
     setPesan("");
-    const daftar = pecahBahan(bahan);
+    const daftar = bahan === bahanAwal ? (produk.kemasan.daftar_bahan ?? []) : pecahBahan(bahan);
     const teks = Object.fromEntries(
       (["nama_produk", "berat_bersih", "produsen", "produksi", "kedaluwarsa", "asal_bahan"] as const).map((k) => [k, isi[k]?.trim() || null]),
     );
@@ -57,7 +68,13 @@ export function IsiKemasan({ produk, sibuk, galat, kembali, saatSimpan }: Props)
     };
     // Tidak ada yang diubah: tidak perlu memeriksa ulang.
     const sama = BARIS.every(([k]) => JSON.stringify(baru[k]) === JSON.stringify(produk.kemasan[k]));
-    if (!sudahDisimpan || !sama) return saatSimpan(baru);
+    if (!sudahDisimpan || !sama) {
+      // Kosong bisa berarti tidak tercetak atau hanya tidak terbaca. Hanya penjual yang tahu.
+      const izinDijawab = produk.pertanyaan.some((q) => q.jawaban === "Belum ada");
+      const kosong = keteranganKurang(baru).filter((nama) => !(izinDijawab && nama === "Nomor izin edar"));
+      if (!sudahDisimpan && kosong.length > 0) return setTanya({ kemasan: baru, kosong });
+      return saatSimpan(baru);
+    }
     if (kurang.length > 0) return setPesan("Belum ada yang diubah. Tekan bagian yang kuning untuk mengisinya.");
     kembali();
   }
@@ -83,8 +100,9 @@ export function IsiKemasan({ produk, sibuk, galat, kembali, saatSimpan }: Props)
       ) : (
         <Teks>Kalau ada yang salah, tekan tulisannya untuk memperbaiki.</Teks>
       )}
+      {!sudahDisimpan && catatan && <Teks jenis="kecil">{catatan}</Teks>}
       <Kartu style={{ paddingVertical: 4, gap: 0 }}>
-        {BARIS.map(([kunci, nama], i) => {
+        {baris.map(([kunci, nama], i) => {
           const buka = terbuka === kunci;
           const tulisan = nilai(kunci);
           return (
@@ -97,7 +115,7 @@ export function IsiKemasan({ produk, sibuk, galat, kembali, saatSimpan }: Props)
                   <Teks jenis="kecil">{nama}</Teks>
                   {!buka && (tulisan
                     ? <Teks>{tulisan}</Teks>
-                    : BOLEH_KOSONG.includes(kunci) ? <Teks>Tidak ada</Teks> : <Stabilo>Belum ada</Stabilo>)}
+                    : BOLEH_KOSONG.includes(kunci) ? <Teks>Tidak ada</Teks> : <Stabilo>{sudahDisimpan ? "Belum ada" : "Belum terbaca"}</Stabilo>)}
                 </View>
                 <Teks jenis="tebal" style={{ textDecorationLine: "underline" }}>{buka ? "Selesai" : "Ubah"}</Teks>
               </Pressable>
@@ -135,6 +153,12 @@ export function IsiKemasan({ produk, sibuk, galat, kembali, saatSimpan }: Props)
           );
         })}
       </Kartu>
+      <Yakin
+        buka={tanya !== null} judul="Ada yang belum terisi" ya="Memang tidak ada" tidak="Isi dulu"
+        isi={`${tanya?.kosong.join(", ") ?? ""}. Kalau tulisannya ada di kemasan, isi dulu, ya.`}
+        tutup={() => { setTanya(null); setTerbuka(BARIS.find(([, nama]) => nama === tanya?.kosong[0])?.[0] ?? null); }}
+        tekanYa={() => { setTerbuka(null); if (tanya) saatSimpan(tanya.kemasan); }}
+      />
     </Halaman>
   );
 }

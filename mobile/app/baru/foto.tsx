@@ -47,7 +47,7 @@ export default function LayarFoto() {
       kanan={{ teks: "Lanjut", tekan: () => (foto.length === 0 ? setPesan("Potret kemasannya dulu, ya. Satu foto sudah cukup untuk mulai.") : router.push("/baru/tulis")) }}
       pesan={pesan ? <Pesan>{pesan}</Pesan> : terhapus ? <Pesan tombol={<Tombol teks="Kembalikan foto" ikon="rotate-ccw" tekan={urungkan} />}>Foto dihapus.</Pesan> : null}
     >
-      <Teks>Potret sisi depan dan belakang. Pastikan tulisannya terbaca.</Teks>
+      <Teks>Potret sisi depan dan belakang. Kalau ada tulisan kecil, potret lagi dari dekat.</Teks>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
         {foto.map((f, i) => (
           <View key={`${f.uri}-${i}`} style={[kotak, { borderColor: warna.garis, backgroundColor: warna.kartu }]}>
