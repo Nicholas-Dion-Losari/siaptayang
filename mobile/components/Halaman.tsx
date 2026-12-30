@@ -1,9 +1,10 @@
 import { useState, type ReactNode } from "react";
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { warna } from "../lib/tema";
 import { Bantuan } from "./Bantuan";
 import { Ikon, Teks, Tombol } from "./dasar";
+import { Tekan } from "./Tekan";
 
 type Aksi = { teks: string; tekan: () => void; sibuk?: boolean };
 type Props = { atas: string; judul: string; kiri?: Aksi; kanan?: Aksi; pesan?: ReactNode; children: ReactNode };
@@ -17,10 +18,10 @@ export function Halaman({ atas, judul, kiri, kanan, pesan, children }: Props) {
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: warna.kertas }}>
       <View style={[s.atas, { paddingTop: top + 10 }]}>
         <Teks jenis="tebal" style={{ flex: 1 }}>{atas}</Teks>
-        <Pressable accessibilityRole="button" onPress={() => setBantuan(true)} style={({ pressed }) => [s.bantuan, pressed && { opacity: 0.7 }]}>
+        <Tekan accessibilityRole="button" onPress={() => setBantuan(true)} style={s.bantuan}>
           <Ikon nama="help-circle" />
           <Teks jenis="tebal">Bantuan</Teks>
-        </Pressable>
+        </Tekan>
       </View>
       <ScrollView
         style={{ flex: 1 }} keyboardShouldPersistTaps="handled"

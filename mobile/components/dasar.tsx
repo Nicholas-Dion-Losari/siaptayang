@@ -1,8 +1,9 @@
 // Bagian terkecil tampilan: tulisan, tombol, kartu, stabilo, dan pesan.
 import Feather from "@expo/vector-icons/Feather";
 import type { ComponentProps, ReactNode } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View, type TextProps, type ViewProps } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, View, type TextProps, type ViewProps } from "react-native";
 import { huruf, warna } from "../lib/tema";
+import { Tekan } from "./Tekan";
 
 export type NamaIkon = ComponentProps<typeof Feather>["name"];
 export const Ikon = ({ nama, besar = 20, warna: w = warna.tinta }: { nama: NamaIkon; besar?: number; warna?: string }) => (
@@ -26,22 +27,22 @@ type PropsTombol = {
 export function Tombol({ teks: tulisan, tekan, gaya = "biasa", ikon, sibuk = false, besar = false, testID }: PropsTombol) {
   const warnaIsi = gaya === "utama" ? "#FFFFFF" : gaya === "batal" ? warna.merah : warna.tinta;
   return (
-    <Pressable
+    <Tekan
       accessibilityRole="button" aria-busy={sibuk} testID={testID} onPress={sibuk ? undefined : tekan}
-      style={({ pressed }) => [s.tombol, s[gaya], besar && s.besar, pressed && s.ditekan]}
+      style={[s.tombol, s[gaya], besar && s.besar]}
     >
       {sibuk ? <ActivityIndicator color={warnaIsi} /> : ikon && <Ikon nama={ikon} warna={warnaIsi} besar={besar ? 24 : 20} />}
       <Teks jenis="tebal" style={{ color: warnaIsi, textAlign: "center", flexShrink: 1, fontSize: besar ? 19 : 16 }}>{tulisan}</Teks>
-    </Pressable>
+    </Tekan>
   );
 }
 
 /** Tulisan bergaris bawah yang bisa ditekan, untuk hal tambahan. */
 export const Tautan = ({ teks: tulisan, tekan, ikon }: { teks: string; tekan: () => void; ikon?: NamaIkon }) => (
-  <Pressable accessibilityRole="button" onPress={tekan} style={({ pressed }) => [s.tautan, pressed && s.ditekan]}>
+  <Tekan accessibilityRole="button" onPress={tekan} style={s.tautan}>
     {ikon && <Ikon nama={ikon} besar={18} />}
     <Teks jenis="tebal" style={{ textDecorationLine: "underline", flexShrink: 1 }}>{tulisan}</Teks>
-  </Pressable>
+  </Tekan>
 );
 
 export const Kartu = ({ style, ...sisa }: ViewProps) => <View {...sisa} style={[s.kartu, style]} />;
@@ -88,7 +89,6 @@ const s = StyleSheet.create({
   biasa: { backgroundColor: warna.kartu, borderColor: warna.tepi },
   batal: { backgroundColor: warna.kartu, borderColor: warna.merah },
   besar: { minHeight: 76, borderRadius: 18 },
-  ditekan: { opacity: 0.7 },
   tautan: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 48, alignSelf: "flex-start" },
   kartu: { backgroundColor: warna.kartu, borderColor: warna.garis, borderWidth: 1, borderRadius: 16, padding: 16, gap: 10 },
   stabilo: { backgroundColor: warna.stabilo, borderRadius: 6, paddingHorizontal: 6, alignSelf: "flex-start" },

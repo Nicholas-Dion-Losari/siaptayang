@@ -1,8 +1,9 @@
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { Ikon, Kartu, Stabilo, Tanda, Tautan, Teks, Tombol } from "../components/dasar";
 import { Halaman } from "../components/Halaman";
+import { Tekan } from "../components/Tekan";
 import { PAKAI_CONTOH } from "../lib/data";
 import { useIklanBaru } from "../lib/iklan-baru";
 import { STATUS } from "../lib/kata";
@@ -34,7 +35,7 @@ export default function Beranda() {
 
       {produk !== null && produk.length > 0 && <Teks jenis="sub" style={{ marginTop: 8 }}>{PAKAI_CONTOH ? "Contoh produk" : "Produk saya"}</Teks>}
       {produk?.map((p) => (
-        <Pressable key={p.id} accessibilityRole="button" testID={`produk-${p.id}`} onPress={() => router.push(`/produk/${p.id}`)} style={({ pressed }) => pressed && { opacity: 0.7 }}>
+        <Tekan key={p.id} accessibilityRole="button" testID={`produk-${p.id}`} onPress={() => router.push(`/produk/${p.id}`)}>
           <Kartu style={{ flexDirection: "row", alignItems: "center" }}>
             <View style={{ flex: 1, gap: 6 }}>
               <Teks jenis="tebal">{p.judul}</Teks>
@@ -42,7 +43,7 @@ export default function Beranda() {
             </View>
             <Ikon nama="chevron-right" warna={warna.tintaMuda} />
           </Kartu>
-        </Pressable>
+        </Tekan>
       ))}
 
       <View>

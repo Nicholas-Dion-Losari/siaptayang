@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Pressable, Text, TextInput, View } from "react-native";
+import { Text, TextInput, View } from "react-native";
 import { keteranganKurang, type Produk } from "../../lib/data";
 import { sudahRapi } from "../../lib/kata";
 import { huruf, warna } from "../../lib/tema";
 import { Bacakan } from "../Bacakan";
 import { Ikon, Kartu, Pesan, Tautan, Teks } from "../dasar";
 import { Halaman } from "../Halaman";
+import { Tekan } from "../Tekan";
 import { gayaIsian } from "../isian";
 import { Yakin } from "../Lembar";
 
@@ -99,12 +100,12 @@ export function Versi({ produk, sibuk, galat, kembali, sebelum, saatUbah, lengka
         </Kartu>
       </View>
       {draf.kata_baru.length > 0 && (
-        <Pressable accessibilityRole="checkbox" aria-checked={dicentang} onPress={() => { setPesan(""); setVersiDicentang(dicentang ? null : draf.versi); }}>
+        <Tekan accessibilityRole="checkbox" aria-checked={dicentang} onPress={() => { setPesan(""); setVersiDicentang(dicentang ? null : draf.versi); }}>
           <Kartu style={[{ flexDirection: "row", alignItems: "center", borderWidth: 2 }, dicentang && { borderColor: warna.hijau, backgroundColor: warna.hijauMuda }]}>
             <Ikon nama={dicentang ? "check-square" : "square"} besar={26} warna={dicentang ? warna.hijau : warna.tinta} />
             <Teks style={{ flex: 1 }}>{draf.kata_baru.map((k) => `“${k}”`).join(", ")} ditambahkan otomatis. Ya, sesuai produk saya.</Teks>
           </Kartu>
-        </Pressable>
+        </Tekan>
       )}
       <View>
         <Tautan ikon="edit-2" teks="Ubah tulisan" tekan={() => { setPesan(""); setUbah({ judul: draf.judul, deskripsi: draf.deskripsi }); }} />

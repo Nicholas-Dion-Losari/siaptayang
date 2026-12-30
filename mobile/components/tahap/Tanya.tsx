@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Image, Pressable, View } from "react-native";
+import { Image, View } from "react-native";
 import type { Pertanyaan } from "../../lib/data";
 import { pilihFoto, type FotoLokal } from "../../lib/foto";
 import { IZIN } from "../../lib/kata";
@@ -7,6 +7,7 @@ import { warna } from "../../lib/tema";
 import { Ikon, Kartu, Pesan, Tautan, Teks, Tombol } from "../dasar";
 import { ContohIzin } from "../gambar";
 import { Halaman } from "../Halaman";
+import { Tekan } from "../Tekan";
 
 type Props = {
   pertanyaan: Pertanyaan; urutan: number; jumlah: number; sibuk: boolean; galat: string; kembali: () => void;
@@ -51,7 +52,7 @@ export function Tanya({ pertanyaan: q, urutan, jumlah, sibuk, galat, kembali, sa
         const aktif = jawaban === p;
         const izin = soalIzin ? IZIN[p] : undefined;
         return (
-          <Pressable key={p} accessibilityRole="radio" aria-checked={aktif} testID={`pilih-${p}`} onPress={() => { setPesan(""); setJawaban(p); }}>
+          <Tekan key={p} accessibilityRole="radio" aria-checked={aktif} testID={`pilih-${p}`} onPress={() => { setPesan(""); setJawaban(p); }}>
             <Kartu style={[{ flexDirection: "row", alignItems: "center", borderWidth: 2, borderColor: warna.garis }, aktif && { borderColor: warna.hijau, backgroundColor: warna.hijauMuda }]}>
               <View style={{ flex: 1, gap: 6 }}>
                 <Teks jenis="sub">{izin?.nama ?? p}</Teks>
@@ -60,7 +61,7 @@ export function Tanya({ pertanyaan: q, urutan, jumlah, sibuk, galat, kembali, sa
               </View>
               <Ikon nama={aktif ? "check-circle" : "circle"} besar={26} warna={aktif ? warna.hijau : warna.tepi} />
             </Kartu>
-          </Pressable>
+          </Tekan>
         );
       })}
     </Halaman>

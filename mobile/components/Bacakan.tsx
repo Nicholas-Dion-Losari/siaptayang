@@ -1,5 +1,7 @@
 import * as Speech from "expo-speech";
 import { useEffect, useState } from "react";
+import { Platform } from "react-native";
+import { BAHASA, pilihSuara } from "../lib/suara";
 import { Teks, Tautan } from "./dasar";
 
 /** Membacakan tulisan dengan suara Bahasa Indonesia bawaan ponsel. */
@@ -11,18 +13,19 @@ export function Bacakan({ teks }: { teks: string }) {
   async function tekan() {
     await Speech.stop();
     if (bicara) return setBicara(false);
-    // Kode Bahasa Indonesia berbeda-beda antar ponsel: id-ID, in-ID, atau ind-IDN.
-    const suara = await Speech.getAvailableVoicesAsync().catch(() => []);
-    if (suara.length > 0 && !suara.some((v) => /^(id|in|ind)([-_]|$)/i.test(v.language))) return setTanpaSuara(true);
+    const daftar = await Speech.getAvailableVoicesAsync().catch(() => []);
+    const suara = pilihSuara(daftar);
+    setTanpaSuara(daftar.length > 0 && !suara);
+    if (daftar.length > 0 && !suara) return;
     const selesai = () => setBicara(false);
     setBicara(true);
-    Speech.speak(teks, { language: "id-ID", rate: 0.9, onDone: selesai, onStopped: selesai, onError: selesai });
+    Speech.speak(teks, { language: BAHASA, voice: Platform.OS === "web" ? undefined : suara?.identifier, rate: 0.9, onDone: selesai, onStopped: selesai, onError: selesai });
   }
 
   return (
     <>
       <Tautan ikon={bicara ? "square" : "volume-2"} teks={bicara ? "Berhenti" : "Bacakan"} tekan={() => void tekan()} />
-      {tanpaSuara && <Teks jenis="kecil">Suara Bahasa Indonesia belum ada di HP ini.</Teks>}
+      {tanpaSuara && <Teks jenis="kecil">Suara Bahasa Indonesia belum ada di HP ini. Pasang lewat Pengaturan HP, cari “Text-to-speech”.</Teks>}
     </>
   );
 }
