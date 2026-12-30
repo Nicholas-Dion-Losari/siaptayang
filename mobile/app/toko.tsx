@@ -1,6 +1,7 @@
 import { Stack, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { Image, Pressable, ScrollView, Text, View } from "react-native";
+import { Image, Pressable, Text, View } from "react-native";
+import { Layar } from "../components/Layar";
 import { ambilToko, type Produk } from "../lib/data";
 import { g } from "../lib/gaya";
 
@@ -15,7 +16,7 @@ export default function LayarToko() {
   useFocusEffect(muat);
 
   return (
-    <ScrollView contentContainerStyle={g.layar}>
+    <Layar>
       <Stack.Screen options={{ title: "Toko simulasi" }} />
       <Text>Ini toko contoh untuk demo, bukan marketplace sungguhan.</Text>
       {galat !== "" && <Text accessibilityRole="alert">{galat}</Text>}
@@ -30,6 +31,6 @@ export default function LayarToko() {
           <Text>{p.draf.deskripsi}</Text>
         </View>
       ))}
-    </ScrollView>
+    </Layar>
   );
 }

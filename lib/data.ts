@@ -123,7 +123,7 @@ export async function ambilToko(): Promise<Produk[]> {
 export function keteranganKurang(k: Kemasan): string[] {
   const wajib: [keyof Kemasan, string][] = [
     ["nama_produk", "Nama produk"], ["daftar_bahan", "Daftar bahan"], ["berat_bersih", "Berat bersih"],
-    ["produsen", "Nama dan alamat produsen"], ["produksi", "Tanggal dan kode produksi"],
+    ["produsen", "Nama dan alamat produsen atau pengimpor"], ["produksi", "Tanggal dan kode produksi"],
     ["kedaluwarsa", "Kedaluwarsa"], ["izin_edar", "Nomor izin edar"],
   ];
   return wajib.filter(([kunci]) => { const v = k[kunci]; return !v || (Array.isArray(v) && v.length === 0); }).map(([, nama]) => nama);

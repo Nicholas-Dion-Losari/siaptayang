@@ -35,7 +35,11 @@ async function minta<T>(alamat: string, metode = "GET", isi?: unknown): Promise<
     },
     body: berkas ? isi : isi ? JSON.stringify(isi) : undefined,
   }).catch(() => { throw new Error("Tidak bisa terhubung ke server. Cek internetmu, lalu coba lagi."); });
-  if (!balasan.ok) throw new Error(`Permintaan gagal (${balasan.status})`);
+  if (!balasan.ok) {
+    // Server menjelaskan masalahnya di { galat }.
+    const { galat } = await balasan.json().catch(() => ({}));
+    throw new Error(galat ?? `Permintaan gagal (${balasan.status}). Coba lagi.`);
+  }
   return balasan.json();
 }
 
@@ -116,9 +120,17 @@ export async function tungguPanggilan(id: string): Promise<boolean> {
   return true;
 }
 
-/** Mengulang /periksa sampai agen berhenti. saatBerubah dipanggil setelah setiap langkah. */
+const JEDA_MENUNGGU = 3_000;
+/** Server mengunci satu langkah paling lama 2 menit, jadi batas ini harus lebih panjang. */
+const BATAS_TANPA_KEMAJUAN = 150_000;
+
+/**
+ * Mengulang /periksa sampai agen berhenti. saatBerubah dipanggil setelah setiap langkah.
+ * Server membatasi 20 langkah. Kalau langkah lain masih berjalan, server langsung membalas "diperiksa"
+ * tanpa langkah baru. Saat itu aplikasi menunggu sebentar, bukan memanggil terus-menerus.
+ */
 export async function jalankanSampaiBerhenti(
-  id: string, saatBerubah: (produk: Produk) => void, sinyal: AbortSignal, batasLangkah = 20,
+  id: string, saatBerubah: (produk: Produk) => void, sinyal: AbortSignal,
 ): Promise<void> {
   // Layar yang dibuka ulang bisa mendapati panggilan dari layar sebelumnya belum selesai.
   if (await tungguPanggilan(id)) {
@@ -127,8 +139,9 @@ export async function jalankanSampaiBerhenti(
     saatBerubah(terbaru);
     if (!perluDiperiksa(terbaru)) return;
   }
-  for (let langkah = 0; langkah < batasLangkah; langkah++) {
-    if (sinyal.aborted) return;
+  let jumlahLangkah = -1;
+  let kemajuanTerakhir = Date.now();
+  while (!sinyal.aborted) {
     const panggilan = jalankanAgen(id);
     sedangJalan.set(id, panggilan);
     let produk: Produk;
@@ -140,8 +153,15 @@ export async function jalankanSampaiBerhenti(
     if (sinyal.aborted) return;
     saatBerubah(produk);
     if (produk.status !== "diperiksa") return;
+    if (produk.langkah.length !== jumlahLangkah) {
+      jumlahLangkah = produk.langkah.length;
+      kemajuanTerakhir = Date.now();
+    } else if (Date.now() - kemajuanTerakhir > BATAS_TANPA_KEMAJUAN) {
+      throw new Error("Pemeriksaan terlalu lama. Coba lagi.");
+    } else {
+      await new Promise((lanjut) => setTimeout(lanjut, JEDA_MENUNGGU));
+    }
   }
-  throw new Error("Pemeriksaan terlalu lama. Coba lagi.");
 }
 
 /** Jawaban bisa berupa pilihan (teks) atau foto. */
@@ -191,7 +211,7 @@ export async function ambilToko(): Promise<Produk[]> {
 export function keteranganKurang(k: Kemasan): string[] {
   const wajib: [keyof Kemasan, string][] = [
     ["nama_produk", "Nama produk"], ["daftar_bahan", "Daftar bahan"], ["berat_bersih", "Berat bersih"],
-    ["produsen", "Nama dan alamat produsen"], ["produksi", "Tanggal dan kode produksi"],
+    ["produsen", "Nama dan alamat produsen atau pengimpor"], ["produksi", "Tanggal dan kode produksi"],
     ["kedaluwarsa", "Kedaluwarsa"], ["izin_edar", "Nomor izin edar"],
   ];
   const kosong = (kunci: keyof Kemasan) => {

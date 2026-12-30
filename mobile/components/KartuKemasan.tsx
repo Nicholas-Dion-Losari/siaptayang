@@ -7,7 +7,7 @@ type Props = { kemasan: Kemasan; bisaUbah: boolean; saatSimpan: (kemasan: Kemasa
 type KunciTeks = "nama_produk" | "berat_bersih" | "produsen" | "produksi" | "kedaluwarsa" | "asal_bahan";
 
 const ISIAN: [KunciTeks, string][] = [
-  ["nama_produk", "Nama produk"], ["berat_bersih", "Berat bersih"], ["produsen", "Nama dan alamat produsen"],
+  ["nama_produk", "Nama produk"], ["berat_bersih", "Berat bersih"], ["produsen", "Nama dan alamat produsen atau pengimpor"],
   ["produksi", "Tanggal dan kode produksi"], ["kedaluwarsa", "Kedaluwarsa"], ["asal_bahan", "Asal bahan tertentu (jika ada)"],
 ];
 const rapi = (teks: string | null) => teks?.trim() || null;
