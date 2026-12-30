@@ -11,6 +11,16 @@
       "env": {
         "EXPO_PUBLIC_DATA_CONTOH": "1"
       }
+    },
+    "final": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_DATA_CONTOH": "0",
+        "EXPO_PUBLIC_API": "https://siaptayang.vercel.app"
+      }
     }
   }
 }

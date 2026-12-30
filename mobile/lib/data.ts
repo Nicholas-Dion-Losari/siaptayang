@@ -1,16 +1,16 @@
 // Satu-satunya tempat layar mengambil dan mengirim data.
-// EXPO_PUBLIC_DATA_CONTOH=1 di mobile/.env -> pakai contoh-hasil.json.
-// Hapus baris itu setelah backend siap, lalu isi EXPO_PUBLIC_API dengan alamat server.
+// EXPO_PUBLIC_DATA_CONTOH=1 -> pakai contoh-hasil.json. Kalau 0, data diambil dari EXPO_PUBLIC_API.
+// Untuk APK, keduanya diatur di eas.json: profil "preview" (contoh) dan "final" (server).
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Platform } from "react-native";
 import contoh from "./contoh-hasil.json";
+import { kecilkan, tambahFoto, type FotoLokal } from "./foto";
 import type { Kemasan, Produk } from "./tipe";
 
 export type * from "./tipe";
 
-export type FotoLokal = { uri: string; nama: string; tipe: string };
+export const JENIS_IZIN = ["MD", "ML", "P-IRT"];
 
-const PAKAI_CONTOH = process.env.EXPO_PUBLIC_DATA_CONTOH === "1";
+export const PAKAI_CONTOH = process.env.EXPO_PUBLIC_DATA_CONTOH === "1";
 const API = process.env.EXPO_PUBLIC_API ?? "";
 const salin = <T,>(isi: T): T => JSON.parse(JSON.stringify(isi));
 const simpanan = salin(contoh.produk) as unknown as Produk[];
@@ -26,14 +26,15 @@ async function idPengguna(): Promise<string> {
 
 async function minta<T>(alamat: string, metode = "GET", isi?: unknown): Promise<T> {
   const berkas = isi instanceof FormData;
+  const id = await idPengguna();
   const balasan = await fetch(API + alamat, {
     method: metode,
     headers: {
-      "X-ID-Pengguna": await idPengguna(),
+      "X-ID-Pengguna": id,
       ...(isi && !berkas ? { "Content-Type": "application/json" } : {}),
     },
     body: berkas ? isi : isi ? JSON.stringify(isi) : undefined,
-  });
+  }).catch(() => { throw new Error("Tidak bisa terhubung ke server. Cek internetmu, lalu coba lagi."); });
   if (!balasan.ok) throw new Error(`Permintaan gagal (${balasan.status})`);
   return balasan.json();
 }
@@ -49,67 +50,127 @@ export async function ambilProduk(id: string): Promise<Produk> {
 }
 
 export async function unggahProduk(foto: FotoLokal[], judul: string, deskripsi: string): Promise<{ id: string }> {
+  const kecil = await kecilkan(foto);
   if (PAKAI_CONTOH) return { id: "demo-1" };
   const isi = new FormData();
   isi.append("judul", judul);
   isi.append("deskripsi", deskripsi);
-  for (const f of foto) {
-    if (Platform.OS === "web") isi.append("foto", await (await fetch(f.uri)).blob(), f.nama);
-    else isi.append("foto", { uri: f.uri, name: f.nama, type: f.tipe } as unknown as Blob);
-  }
+  for (const f of kecil) await tambahFoto(isi, f);
   return minta("/api/produk", "POST", isi);
 }
 
+/** Menyimpan berarti penjual menyatakan isi kemasan ini benar. */
 export async function koreksiKemasan(id: string, kemasan: Kemasan): Promise<Produk> {
-  if (!PAKAI_CONTOH) return minta(`/api/produk/${id}/kemasan`, "PATCH", kemasan);
-  cari(id).kemasan = { ...kemasan, dikonfirmasi_penjual: true };
-  return ambilProduk(id);
+  const benar = { ...kemasan, dikonfirmasi_penjual: true };
+  if (!PAKAI_CONTOH) return minta(`/api/produk/${id}/kemasan`, "PATCH", benar);
+  const produk = cari(id);
+  produk.kemasan = benar;
+  produk.temuan = produk.temuan.filter((t) => t.aturan_no !== 11 || !t.pembanding || !benar[t.pembanding as keyof Kemasan]);
+  return periksaLagiContoh(id);
 }
 
 /** Satu panggilan menjalankan satu langkah agen. */
-export async function jalankanAgen(id: string): Promise<Produk> {
+async function jalankanAgen(id: string): Promise<Produk> {
   if (!PAKAI_CONTOH) return minta(`/api/produk/${id}/periksa`, "POST");
-  // Tiruan sederhana untuk demo-4: gagal -> diperiksa -> siap_ditinjau.
+  // Tiruan sederhana: baru/gagal -> diperiksa -> perlu_jawaban atau siap_ditinjau.
   const produk = cari(id);
-  const tambah = (tool: string, ringkasan: string) =>
-    produk.langkah.push({ urutan: produk.langkah.length + 1, tool, ringkasan, status: "berhasil" });
+  const catat = (tool: string, ringkasan: string, status: "berhasil" | "menunggu" = "berhasil") =>
+    produk.langkah.push({ urutan: produk.langkah.length + 1, tool, ringkasan, status });
   if (produk.status === "gagal" || produk.status === "baru") {
     produk.status = "diperiksa";
-    tambah("cek_iklan", "Mencoba lagi, tidak ada temuan");
+    catat("cek_iklan", "Mencoba lagi, tidak ada temuan");
   } else if (produk.status === "diperiksa") {
-    produk.status = "siap_ditinjau";
-    produk.draf ??= { versi: 1, ...produk.iklan, sisa_temuan: [], kata_baru: [] };
-    tambah("simpan_draf", "Menyimpan draf versi 1");
+    const kurang = keteranganKurang(produk.kemasan);
+    if (kurang.length > 0) {
+      produk.status = "perlu_jawaban";
+      catat("cek_label", `Belum ada: ${kurang.join(", ")}`, "menunggu");
+    } else {
+      produk.status = "siap_ditinjau";
+      produk.draf ??= { versi: 1, ...(DRAF_CONTOH[id] ?? produk.iklan), sisa_temuan: [], kata_baru: [] };
+      catat("simpan_draf", `Menyimpan draf versi ${produk.draf.versi}`);
+    }
   }
   return ambilProduk(id);
 }
 
-/** Mengulang jalankanAgen selama status masih "diperiksa". saatBerubah dipanggil setelah setiap langkah. */
+const DRAF_CONTOH: Record<string, { judul: string; deskripsi: string }> = {
+  "demo-2": { judul: "Sambal Bawang Pak Joko", deskripsi: "Sambal bawang pedas gurih. Isi 200 g." },
+};
+
+function periksaLagiContoh(id: string): Promise<Produk> {
+  const produk = cari(id);
+  if (produk.pertanyaan.every((q) => q.jawaban !== null)) produk.status = "diperiksa";
+  return ambilProduk(id);
+}
+
+/** Produk baru dan produk yang sedang diperiksa sama-sama butuh panggilan /periksa berikutnya. */
+export const perluDiperiksa = (p: Produk) => p.status === "baru" || p.status === "diperiksa";
+
+const sedangJalan = new Map<string, Promise<Produk>>();
+
+/** Menunggu panggilan /periksa yang masih berjalan, supaya tidak ada dua panggilan sekaligus. */
+export async function tungguPanggilan(id: string): Promise<boolean> {
+  const panggilan = sedangJalan.get(id);
+  if (!panggilan) return false;
+  await panggilan.catch(() => {});
+  return true;
+}
+
+/** Mengulang /periksa sampai agen berhenti. saatBerubah dipanggil setelah setiap langkah. */
 export async function jalankanSampaiBerhenti(
-  id: string, saatBerubah: (produk: Produk) => void, batasLangkah = 20,
+  id: string, saatBerubah: (produk: Produk) => void, sinyal: AbortSignal, batasLangkah = 20,
 ): Promise<void> {
+  // Layar yang dibuka ulang bisa mendapati panggilan dari layar sebelumnya belum selesai.
+  if (await tungguPanggilan(id)) {
+    const terbaru = await ambilProduk(id);
+    if (sinyal.aborted) return;
+    saatBerubah(terbaru);
+    if (!perluDiperiksa(terbaru)) return;
+  }
   for (let langkah = 0; langkah < batasLangkah; langkah++) {
-    const produk = await jalankanAgen(id);
+    if (sinyal.aborted) return;
+    const panggilan = jalankanAgen(id);
+    sedangJalan.set(id, panggilan);
+    let produk: Produk;
+    try {
+      produk = await panggilan;
+    } finally {
+      sedangJalan.delete(id);
+    }
+    if (sinyal.aborted) return;
     saatBerubah(produk);
     if (produk.status !== "diperiksa") return;
   }
   throw new Error("Pemeriksaan terlalu lama. Coba lagi.");
 }
 
-export async function kirimJawaban(id: string, pertanyaanId: string, jawaban: string): Promise<Produk> {
-  if (!PAKAI_CONTOH) return minta(`/api/produk/${id}/jawaban`, "POST", { pertanyaan_id: pertanyaanId, jawaban });
+/** Jawaban bisa berupa pilihan (teks) atau foto. */
+export async function kirimJawaban(id: string, pertanyaanId: string, jawaban: string | FotoLokal): Promise<Produk> {
+  const teks = typeof jawaban === "string";
+  const [foto] = teks ? [] : await kecilkan([jawaban]);
+  if (!PAKAI_CONTOH) {
+    if (!foto) return minta(`/api/produk/${id}/jawaban`, "POST", { pertanyaan_id: pertanyaanId, jawaban });
+    const isi = new FormData();
+    isi.append("pertanyaan_id", pertanyaanId);
+    await tambahFoto(isi, foto);
+    return minta(`/api/produk/${id}/jawaban`, "POST", isi);
+  }
   const p = cari(id).pertanyaan.find((q) => q.id === pertanyaanId);
-  if (p) p.jawaban = jawaban;
-  return ambilProduk(id);
+  if (p) p.jawaban = teks ? jawaban : foto.uri;
+  return periksaLagiContoh(id);
 }
 
 export async function ubahDraf(id: string, judul: string, deskripsi: string): Promise<Produk> {
   if (!PAKAI_CONTOH) return minta(`/api/produk/${id}/draf`, "PATCH", { judul, deskripsi });
   const produk = cari(id);
-  if (produk.draf) produk.draf = { ...produk.draf, versi: produk.draf.versi + 1, judul, deskripsi };
-  return ambilProduk(id);
+  if (produk.draf) {
+    const kata_baru = produk.draf.kata_baru.filter((k) => `${judul} ${deskripsi}`.toLowerCase().includes(k.toLowerCase()));
+    produk.draf = { ...produk.draf, versi: produk.draf.versi + 1, judul, deskripsi, kata_baru };
+  }
+  return periksaLagiContoh(id);
 }
 
+/** Penjual bisa membatalkan sebelum ada draf. Saat itu versiDraf diisi 0. */
 export async function kirimKeputusan(
   id: string, pilihan: "setuju" | "batal", versiDraf: number, kataBaruDiperiksa = false,
 ): Promise<Produk> {
@@ -133,5 +194,9 @@ export function keteranganKurang(k: Kemasan): string[] {
     ["produsen", "Nama dan alamat produsen"], ["produksi", "Tanggal dan kode produksi"],
     ["kedaluwarsa", "Kedaluwarsa"], ["izin_edar", "Nomor izin edar"],
   ];
-  return wajib.filter(([kunci]) => { const v = k[kunci]; return !v || (Array.isArray(v) && v.length === 0); }).map(([, nama]) => nama);
+  const kosong = (kunci: keyof Kemasan) => {
+    const v = k[kunci];
+    return !v || (Array.isArray(v) && v.length === 0) || (kunci === "izin_edar" && !k.izin_edar?.nomor.trim());
+  };
+  return wajib.filter(([kunci]) => kosong(kunci)).map(([, nama]) => nama);
 }
