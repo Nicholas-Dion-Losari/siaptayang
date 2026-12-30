@@ -1,0 +1,15 @@
+# Catatan bantuan AI
+
+Catatan bagian proyek yang dibantu AI, untuk surat orisinalitas.
+Penanggung jawab backend: Keenan. Alat: Claude Code (Claude Sonnet 5.6).
+
+| Tanggal | Bagian | Yang dikerjakan AI |
+|---|---|---|
+| 29 Des 2026 | Pemeriksaan repo | Membandingkan branch dan melaporkan beda antara dokumen backend dan kode aplikasi. |
+| 29 Des 2026 | `lib/agen/cek-koneksi.mjs` | Menulis skrip cek koneksi Gemini dan Supabase. |
+| 29 Des 2026 | `package.json`, `package-lock.json` | Memasang `@google/genai`, `@supabase/supabase-js`, `zod`, `vitest`; menambah perintah `typecheck`, `test`, `cek`. |
+| 29 Des 2026 | `lib/agen/model.mjs`, `lib/agen/cek-koneksi.mjs` | Menambah model cadangan di satu daftar dan menguji tiap model secara terpisah. |
+| 29 Des 2026 | `lib/agen/uji-database.mjs` | Menulis uji tabel, pengaman, dan fungsi database dengan data fiktif. |
+| 29 Des 2026 | `lib/agen/uji-foto.mjs` | Menulis skrip pembanding model untuk membaca foto kemasan. |
+| 30 Des 2026 | `lib/agen/uji-foto.mjs` | Menambah uji berulang untuk memeriksa konsistensi bacaan. |
+| 30 Des 2026 | `lib/agen/RENCANA-baca-kemasan.md` | Menuliskan rencana `baca_kemasan` dari keputusan Keenan, serta usul teknis. |
