@@ -33,6 +33,11 @@ Hasil apa pun tetap **wajib dikonfirmasi penjual**.
 - Boleh berisi produsen atau pengimpor. Produsen diutamakan kalau terbaca lengkap.
 - Pengimpor selalu diawali "Pengimpor: ". Awalan ini dipasang kode, bukan Gemini.
 
+## Nomor P-IRT (diputuskan Keenan)
+
+- Harus 15 angka. Kalau jumlahnya lain, nomor tidak disimpan dan langkah mencatat bahwa nomor perlu dicek penjual.
+- Kode tidak menambah atau menebak angka. Salah baca yang tetap 15 angka tidak tertangkap cara ini.
+
 ## Batas cara ini
 
 Dua bacaan yang sama belum tentu benar: model yang sama bisa mengarang hal yang sama dua kali.

@@ -57,13 +57,16 @@ const PERINTAH = `Semua foto berasal dari satu produk. Isi setiap keterangan han
 - izin_edar: hanya kalau nomor izin tercetak (MD, ML, atau P-IRT). Jangan menyimpulkan izin dari hal lain.
 - asal_bahan: keterangan asal bahan tertentu, misalnya dari babi atau hewan lain, kalau tertulis.`;
 
-/** nilai = yang disimpan, kunci = yang dibandingkan antar bacaan. */
-type Hasil = { nilai: unknown; kunci: string | null; ragu: boolean };
+/** nilai = yang disimpan, kunci = yang dibandingkan antar bacaan. salahPanjang = nomor P-IRT dibuang karena bukan 15 angka. */
+type Hasil = { nilai: unknown; kunci: string | null; ragu: boolean; salahPanjang?: boolean };
 const KOSONG = { nilai: null, kunci: null };
 
 /** "Diimpor Oleh/ Imported by:" dan sejenisnya. Kadang ikut tersalin, kadang tidak. */
 const AWALAN_PEMBUAT =
   /^\s*(((diproduksi|dibuat|diimpor|manufactured|produced|imported)[^:]{0,40}|produsen|pengimpor|importir)\s*:|(diproduksi|dibuat|diimpor)\s+oleh\s)\s*/i;
+
+/** Nomor P-IRT selalu 15 angka. Kurang atau lebih berarti salah baca; angkanya tidak pernah ditambah atau ditebak. */
+const ANGKA_PIRT = 15;
 
 const bolong = (s: string) => banding(s) === "" || /tidak\s*terbaca|\.\.\.|…/i.test(s);
 
@@ -82,6 +85,7 @@ function rapi(b: Bacaan): Record<Isian, Hasil> {
   const utuh = k.nilai !== null && k.lengkap && k.yakin === "jelas" && !bolong(k.nilai);
   const bahan = utuh ? pecahKomposisi(k.nilai!) : [];
   const angkaIzin = i.nilai && !bolong(i.nilai.nomor) ? i.nilai.nomor.replace(/\D/g, "") : "";
+  const salahPanjang = i.nilai?.jenis === "P-IRT" && angkaIzin !== "" && angkaIzin.length !== ANGKA_PIRT;
   return {
     nama_produk: biasa(b.nama_produk),
     daftar_bahan: {
@@ -95,8 +99,9 @@ function rapi(b: Bacaan): Record<Isian, Hasil> {
     kedaluwarsa: biasa(b.kedaluwarsa),
     izin_edar: {
       // Awalan seperti "BPOM RI ML" boleh ditulis berbeda; jenis dan angkanya harus sama.
-      ...(angkaIzin ? { nilai: { ...i.nilai!, nomor: i.nilai!.nomor.trim() }, kunci: `${i.nilai!.jenis} ${angkaIzin}` } : KOSONG),
-      ragu: i.yakin === "ragu",
+      ...(angkaIzin && !salahPanjang ? { nilai: { ...i.nilai!, nomor: i.nilai!.nomor.trim() }, kunci: `${i.nilai!.jenis} ${angkaIzin}` } : KOSONG),
+      ragu: i.yakin === "ragu" || salahPanjang,
+      salahPanjang,
     },
     asal_bahan: biasa(b.asal_bahan),
   };
@@ -163,6 +168,9 @@ export const bacaKemasan: Alat = {
       if (tidakSepakat.length) catatan.push(`Hasil bacaan berbeda, dikosongkan: ${sebut(tidakSepakat)}.`);
       const lain = ragu.filter((k) => kemasan[k] !== null);
       if (lain.length) catatan.push(`Perlu dicek: ${sebut(lain)}.`);
+    }
+    if (kemasan.izin_edar === null && bacaan.some((b) => b.izin_edar.salahPanjang)) {
+      catatan.push(`Nomor P-IRT tidak disimpan karena yang terbaca bukan ${ANGKA_PIRT} angka. Nomor ini perlu dicek penjual.`);
     }
     // Sementara perlu_jawaban, supaya penjual bisa mengoreksi kemasan.
     return { ringkasan: catatan.join(" "), langkah: "berhasil", status: "perlu_jawaban", kemasan, ragu };

@@ -180,6 +180,50 @@ describe("POST /api/produk/:id/periksa dengan baca_kemasan", () => {
     expect(p.kemasan).toMatchObject({ kedaluwarsa: null, izin_edar: null });
   });
 
+  describe("jumlah angka P-IRT", () => {
+    const izin = (nomor: string, jenis = "P-IRT") => jawab({ izin_edar: isi({ jenis, nomor }) });
+    const PESAN = "Nomor P-IRT tidak disimpan karena yang terbaca bukan 15 angka. Nomor ini perlu dicek penjual.";
+
+    it.each(["206000000000-30", "20600000000001-30"])("%s bukan 15 angka: tidak disimpan dan dicatat di langkah", async (nomor) => {
+      minta.mockResolvedValue(izin(nomor));
+      const { p } = await periksa(await unggah());
+      expect(p.kemasan.izin_edar).toBeNull();
+      expect(p.kemasan.nama_produk).toBe("Keripik Contoh");
+      expect(p.status).toBe("perlu_jawaban");
+      expect(p.langkah[0].ringkasan).toContain(PESAN);
+      expect(minta).toHaveBeenCalledTimes(2);
+    });
+
+    it("satu bacaan kurang satu angka: dua bacaan 15 angka yang sama tetap menang", async () => {
+      minta.mockResolvedValueOnce(izin("206000000000-30")).mockResolvedValue(izin("P-IRT 2060000000001-30"));
+      const { p } = await periksa(await unggah());
+      expect(p.kemasan.izin_edar).toEqual({ jenis: "P-IRT", nomor: "P-IRT 2060000000001-30" });
+      expect(p.langkah[0].ringkasan).not.toContain(PESAN);
+      expect(p.langkah[0].ringkasan).toContain("Perlu dicek: izin edar");
+    });
+
+    it("dua dari tiga bacaan salah panjang: yang 15 angka tidak dipakai sendirian", async () => {
+      minta.mockResolvedValueOnce(izin("2060000000001-30")).mockResolvedValue(izin("206000000000-30"));
+      const { p } = await periksa(await unggah());
+      expect(p.kemasan.izin_edar).toBeNull();
+      expect(p.langkah[0].ringkasan).toContain(PESAN);
+    });
+
+    it("hanya satu bacaan berhasil: pemeriksaan tetap berlaku", async () => {
+      minta.mockRejectedValueOnce(sibuk()).mockResolvedValueOnce(izin("206000000000-30"));
+      const { p } = await periksa(await unggah());
+      expect(p.kemasan.izin_edar).toBeNull();
+      expect(p.langkah[0].ringkasan).toContain(PESAN);
+    });
+
+    it("MD dan ML tidak ikut dihitung, dan izin yang tidak ada tidak diberi catatan P-IRT", async () => {
+      minta.mockResolvedValue(izin("123456789012", "MD"));
+      expect((await periksa(await unggah())).p.kemasan.izin_edar).toEqual({ jenis: "MD", nomor: "123456789012" });
+      minta.mockResolvedValue(jawab({ izin_edar: isi(null) }));
+      expect((await periksa(await unggah())).p.langkah[0].ringkasan).not.toContain("P-IRT");
+    });
+  });
+
   it("satu bacaan gagal: yang berhasil dipakai, semua perlu dicek, tanpa permintaan ketiga", async () => {
     minta.mockRejectedValueOnce(sibuk()).mockResolvedValueOnce(jawab());
     const { p } = await periksa(await unggah());
