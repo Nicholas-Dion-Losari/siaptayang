@@ -6,12 +6,22 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "cek": "node --env-file=.env.local lib/agen/cek-koneksi.mjs",
+    "siapkan": "node --env-file=.env.local lib/agen/siapkan-bucket.mjs",
+    "uji:db": "node --env-file=.env.local lib/agen/uji-database.mjs",
+    "uji:foto": "node --env-file=.env.local lib/agen/uji-foto.mjs",
+    "uji:iklan": "node --env-file=.env.local node_modules/vitest/vitest.mjs run lib/agen/uji-iklan"
   },
   "dependencies": {
+    "@google/genai": "^3.12.0",
+    "@supabase/supabase-js": "^2.121.0",
     "next": "16.5.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
@@ -21,6 +31,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^4.1.12"
   }
 }
