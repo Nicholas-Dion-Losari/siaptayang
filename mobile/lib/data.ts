@@ -34,11 +34,11 @@ async function minta<T>(alamat: string, metode = "GET", isi?: unknown): Promise<
       ...(isi && !berkas ? { "Content-Type": "application/json" } : {}),
     },
     body: berkas ? isi : isi ? JSON.stringify(isi) : undefined,
-  }).catch(() => { throw new Error("Tidak bisa terhubung ke server. Cek internetmu, lalu coba lagi."); });
+  }).catch(() => { throw new Error("Tidak ada koneksi internet. Cek WiFi atau paket data Anda, lalu coba lagi."); });
   if (!balasan.ok) {
     // Server menjelaskan masalahnya di { galat }.
     const { galat } = await balasan.json().catch(() => ({}));
-    throw new Error(galat ?? `Permintaan gagal (${balasan.status}). Coba lagi.`);
+    throw new Error(galat ?? "Ada gangguan di sistem kami. Coba lagi sebentar lagi.");
   }
   return balasan.json();
 }
@@ -157,7 +157,7 @@ export async function jalankanSampaiBerhenti(
       jumlahLangkah = produk.langkah.length;
       kemajuanTerakhir = Date.now();
     } else if (Date.now() - kemajuanTerakhir > BATAS_TANPA_KEMAJUAN) {
-      throw new Error("Pemeriksaan terlalu lama. Coba lagi.");
+      throw new Error("Pemeriksaannya lebih lama dari biasanya. Coba lagi, ya.");
     } else {
       await new Promise((lanjut) => setTimeout(lanjut, JEDA_MENUNGGU));
     }

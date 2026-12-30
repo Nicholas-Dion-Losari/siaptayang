@@ -1,75 +1,55 @@
-import { Stack, useRouter } from "expo-router";
-import { useState } from "react";
-import { Image, Pressable, Text, TextInput, View } from "react-native";
-import { Layar } from "../components/Layar";
-import { PAKAI_CONTOH, unggahProduk } from "../lib/data";
-import { MAKS_FOTO, pilihFoto, type FotoLokal } from "../lib/foto";
-import { g } from "../lib/gaya";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
+import { Pressable, View } from "react-native";
+import { Ikon, Kartu, Stabilo, Tanda, Tautan, Teks, Tombol } from "../components/dasar";
+import { Halaman } from "../components/Halaman";
+import { PAKAI_CONTOH } from "../lib/data";
+import { useIklanBaru } from "../lib/iklan-baru";
+import { STATUS } from "../lib/kata";
+import { produkSaya, type ProdukSaya } from "../lib/produk-saya";
+import { warna } from "../lib/tema";
 
-const CONTOH = PAKAI_CONTOH
-  ? [["demo-1", "Contoh 1: ada temuan"], ["demo-2", "Contoh 2: perlu jawaban"], ["demo-3", "Contoh 3: sudah tayang"], ["demo-4", "Contoh 4: pemeriksaan gagal"]]
-  : [["demo-1", "Coba contoh"]];
-
-export default function LayarUnggah() {
+export default function Beranda() {
   const router = useRouter();
-  const [foto, setFoto] = useState<FotoLokal[]>([]);
-  const [judul, setJudul] = useState("");
-  const [deskripsi, setDeskripsi] = useState("");
-  const [galat, setGalat] = useState("");
-  const [mengirim, setMengirim] = useState(false);
-  const sisa = MAKS_FOTO - foto.length;
+  const belumSelesai = useIklanBaru();
+  const [produk, setProduk] = useState<ProdukSaya[] | null>(null);
+  const muat = useCallback(() => { void produkSaya().then(setProduk); }, []);
+  useFocusEffect(muat);
 
-  async function ambilFoto(dari: "kamera" | "galeri") {
-    setGalat("");
-    try {
-      const baru = await pilihFoto(dari, sisa);
-      setFoto((lama) => [...lama, ...baru].slice(0, MAKS_FOTO));
-    } catch (e) {
-      setGalat((e as Error).message);
-    }
-  }
-
-  async function kirim() {
-    setGalat("");
-    setMengirim(true);
-    try {
-      const { id } = await unggahProduk(foto, judul.trim(), deskripsi.trim());
-      router.push(`/produk/${id}`);
-    } catch (e) {
-      setGalat((e as Error).message);
-    } finally {
-      setMengirim(false);
-    }
-  }
-
-  const bisaKirim = !mengirim && foto.length > 0 && judul.trim() !== "" && deskripsi.trim() !== "";
+  const adaSisa = belumSelesai.foto.length > 0 || belumSelesai.judul !== "" || belumSelesai.deskripsi !== "";
+  const pertamaKali = !adaSisa && (PAKAI_CONTOH || produk?.length === 0);
 
   return (
-    <Layar>
-      <Stack.Screen options={{ title: "Rapiklan" }} />
-      <Text style={g.judul}>Rapikan iklanmu sebelum tayang</Text>
-      <View style={g.baris}>
-        <Pressable accessibilityRole="button" style={[g.tombol, sisa === 0 && g.mati]} disabled={sisa === 0} onPress={() => ambilFoto("kamera")}><Text>Potret kemasan</Text></Pressable>
-        <Pressable accessibilityRole="button" style={[g.tombol, sisa === 0 && g.mati]} disabled={sisa === 0} onPress={() => ambilFoto("galeri")}><Text>Pilih dari galeri</Text></Pressable>
+    <Halaman atas="Rapiklan" judul="Rapikan iklan makanan sebelum tayang">
+      <Teks>Potret kemasannya, tempel iklannya, lalu kami cek dan rapikan.</Teks>
+      <View style={{ gap: 8 }}>
+        {pertamaKali && (
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+            <Stabilo>Mulai dari sini</Stabilo>
+            <Ikon nama="arrow-down" />
+          </View>
+        )}
+        <Tombol besar gaya="utama" ikon="camera" teks={adaSisa ? "Lanjutkan iklan tadi" : "Periksa iklan baru"} tekan={() => router.push("/baru/foto")} />
       </View>
-      <Text>{foto.length} dari {MAKS_FOTO} foto. Foto semua sisi kemasan. Ketuk foto untuk menghapusnya.</Text>
-      <View style={g.baris}>
-        {foto.map((f, i) => (
-          <Pressable key={`${f.uri}-${i}`} accessibilityRole="button" accessibilityLabel={`Hapus foto ${i + 1}`} onPress={() => setFoto(foto.filter((_, n) => n !== i))}>
-            <Image source={{ uri: f.uri }} style={g.foto} />
-          </Pressable>
-        ))}
-      </View>
-      <TextInput style={g.isian} placeholder="Judul iklan" value={judul} onChangeText={setJudul} />
-      <TextInput style={[g.isian, g.tinggi]} placeholder="Deskripsi iklan" value={deskripsi} onChangeText={setDeskripsi} multiline />
-      {galat !== "" && <Text accessibilityRole="alert">{galat}</Text>}
-      <Pressable accessibilityRole="button" style={[g.utama, !bisaKirim && g.mati]} disabled={!bisaKirim} onPress={kirim}>
-        <Text style={g.teksUtama}>{mengirim ? "Mengirim foto..." : "Siapkan produk ini untuk tayang"}</Text>
-      </Pressable>
-      {CONTOH.map(([id, nama]) => (
-        <Pressable key={id} accessibilityRole="button" style={g.tombol} onPress={() => router.push(`/produk/${id}`)}><Text>{nama}</Text></Pressable>
+
+      {produk !== null && produk.length > 0 && <Teks jenis="sub" style={{ marginTop: 8 }}>{PAKAI_CONTOH ? "Contoh produk" : "Produk saya"}</Teks>}
+      {produk?.map((p) => (
+        <Pressable key={p.id} accessibilityRole="button" testID={`produk-${p.id}`} onPress={() => router.push(`/produk/${p.id}`)} style={({ pressed }) => pressed && { opacity: 0.7 }}>
+          <Kartu style={{ flexDirection: "row", alignItems: "center" }}>
+            <View style={{ flex: 1, gap: 6 }}>
+              <Teks jenis="tebal">{p.judul}</Teks>
+              {p.status ? <Tanda jenis={STATUS[p.status].jenis}>{STATUS[p.status].teks}</Tanda> : <Tanda jenis="biasa">Belum bisa dimuat</Tanda>}
+            </View>
+            <Ikon nama="chevron-right" warna={warna.tintaMuda} />
+          </Kartu>
+        </Pressable>
       ))}
-      <Pressable accessibilityRole="button" style={g.tombol} onPress={() => router.push("/toko")}><Text>Lihat toko simulasi</Text></Pressable>
-    </Layar>
+
+      <View>
+        {!PAKAI_CONTOH && <Tautan ikon="eye" teks="Lihat contoh dulu" tekan={() => router.push("/produk/demo-1")} />}
+        <Tautan ikon="shopping-bag" teks="Lihat toko contoh" tekan={() => router.push("/toko")} />
+      </View>
+      {PAKAI_CONTOH && <Teks jenis="kecil">Versi uji coba: hasil pemeriksaan memakai data contoh.</Teks>}
+    </Halaman>
   );
 }

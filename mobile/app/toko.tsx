@@ -1,14 +1,14 @@
-import { Stack, useFocusEffect } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
-import { Image, Pressable, Text, View } from "react-native";
-import { Layar } from "../components/Layar";
+import { Image } from "react-native";
+import { Kartu, Pesan, Teks } from "../components/dasar";
+import { Halaman } from "../components/Halaman";
 import { ambilToko, type Produk } from "../lib/data";
-import { g } from "../lib/gaya";
 
 export default function LayarToko() {
+  const router = useRouter();
   const [produk, setProduk] = useState<Produk[] | null>(null);
   const [galat, setGalat] = useState("");
-
   const muat = useCallback(() => {
     setGalat("");
     ambilToko().then(setProduk).catch((e: Error) => setGalat(e.message));
@@ -16,21 +16,23 @@ export default function LayarToko() {
   useFocusEffect(muat);
 
   return (
-    <Layar>
-      <Stack.Screen options={{ title: "Toko simulasi" }} />
-      <Text>Ini toko contoh untuk demo, bukan marketplace sungguhan.</Text>
-      {galat !== "" && <Text accessibilityRole="alert">{galat}</Text>}
-      {galat !== "" && <Pressable style={g.tombol} onPress={muat}><Text>Coba lagi</Text></Pressable>}
-      {!produk && !galat && <Text>Memuat...</Text>}
-      {produk?.length === 0 && <Text>Belum ada produk yang tayang.</Text>}
+    <Halaman
+      atas="Toko contoh" judul="Produk yang sudah tayang"
+      kiri={{ teks: "Kembali", tekan: () => router.dismissTo("/") }}
+      kanan={galat ? { teks: "Coba lagi", tekan: muat } : undefined}
+      pesan={galat ? <Pesan>{galat}</Pesan> : null}
+    >
+      <Teks>Ini hanya toko contoh, bukan toko online sungguhan.</Teks>
+      {!produk && !galat && <Teks>Memuat...</Teks>}
+      {produk?.length === 0 && <Teks>Belum ada produk yang tayang.</Teks>}
       {/* Yang tampil adalah versi yang disetujui penjual, bukan iklan lamanya. */}
       {produk?.map((p) => p.draf && (
-        <View key={p.id} style={g.kotak} testID="barang">
-          {p.foto[0]?.startsWith("http") && <Image source={{ uri: p.foto[0] }} style={g.foto} />}
-          <Text style={g.sub}>{p.draf.judul}</Text>
-          <Text>{p.draf.deskripsi}</Text>
-        </View>
+        <Kartu key={p.id} testID="barang">
+          {p.foto[0]?.startsWith("http") && <Image source={{ uri: p.foto[0] }} style={{ width: "100%", height: 180, borderRadius: 10 }} />}
+          <Teks jenis="sub">{p.draf.judul}</Teks>
+          <Teks>{p.draf.deskripsi}</Teks>
+        </Kartu>
       ))}
-    </Layar>
+    </Halaman>
   );
 }

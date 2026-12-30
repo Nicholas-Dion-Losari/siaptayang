@@ -2,7 +2,7 @@
   "expo": {
     "name": "Rapiklan",
     "slug": "rapiklan",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -12,13 +12,14 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#FAF8F5",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "id.rapiklan.app"
+      "package": "id.rapiklan.app",
+      "versionCode": 2
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -31,8 +32,8 @@
       [
         "expo-image-picker",
         {
-          "cameraPermission": "Rapiklan memakai kamera untuk memotret kemasan produkmu.",
-          "photosPermission": "Rapiklan membuka galeri untuk memilih foto kemasan produkmu.",
+          "cameraPermission": "Rapiklan memakai kamera untuk memotret kemasan produk Anda.",
+          "photosPermission": "Rapiklan membuka galeri untuk memilih foto kemasan produk Anda.",
           "microphonePermission": false
         }
       ]

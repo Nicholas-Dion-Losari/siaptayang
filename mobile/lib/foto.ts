@@ -14,16 +14,26 @@ const TINGKAT = [
   { sisi: 2000, mutu: 0.8 }, { sisi: 1600, mutu: 0.7 }, { sisi: 1280, mutu: 0.6 }, { sisi: 1024, mutu: 0.5 }, { sisi: 800, mutu: 0.4 },
 ];
 
+const jadiFoto = (aset: ImagePicker.ImagePickerAsset[]): FotoLokal[] =>
+  aset.map((a) => ({ uri: a.uri, nama: a.fileName ?? "kemasan.jpg" }));
+
+/** Android bisa menutup aplikasi saat kamera terbuka. Foto yang sudah diambil diambil kembali di sini. */
+export async function fotoTertunda(): Promise<FotoLokal[]> {
+  if (Platform.OS !== "android") return [];
+  const hasil = await ImagePicker.getPendingResultAsync();
+  return hasil && "assets" in hasil && hasil.assets ? jadiFoto(hasil.assets) : [];
+}
+
 /** Hasil kosong berarti penjual menutup kamera atau galeri. */
 export async function pilihFoto(dari: "kamera" | "galeri", maks = 1): Promise<FotoLokal[]> {
   if (dari === "kamera") {
     const izin = await ImagePicker.requestCameraPermissionsAsync();
-    if (!izin.granted) throw new Error("Izinkan kamera, atau pilih foto dari galeri.");
+    if (!izin.granted) throw new Error("Rapiklan belum diizinkan memakai kamera. Izinkan di pengaturan HP, atau pilih foto dari galeri.");
   }
   const hasil = dari === "kamera"
     ? await ImagePicker.launchCameraAsync({ quality: 1 })
     : await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], quality: 1, allowsMultipleSelection: maks > 1, selectionLimit: maks });
-  return hasil.canceled ? [] : hasil.assets.slice(0, maks).map((a) => ({ uri: a.uri, nama: a.fileName ?? "kemasan.jpg" }));
+  return hasil.canceled ? [] : jadiFoto(hasil.assets.slice(0, maks));
 }
 
 async function ukuran(uri: string): Promise<number> {
@@ -31,7 +41,9 @@ async function ukuran(uri: string): Promise<number> {
 }
 
 async function kecilkanSatu(foto: FotoLokal, jatah: number, urutan: number): Promise<FotoLokal> {
-  let gambar = await ImageManipulator.manipulate(foto.uri).renderAsync();
+  let gambar = await ImageManipulator.manipulate(foto.uri).renderAsync().catch(() => {
+    throw new Error("Ada foto yang tidak bisa dibuka. Hapus foto itu, lalu potret lagi.");
+  });
   for (const { sisi, mutu } of TINGKAT) {
     const { width, height } = gambar;
     // Tiap tingkat mengecilkan hasil sebelumnya, jadi foto asli yang besar cukup dibuka sekali.
@@ -41,7 +53,7 @@ async function kecilkanSatu(foto: FotoLokal, jatah: number, urutan: number): Pro
     const jadi = await gambar.saveAsync({ compress: mutu, format: SaveFormat.JPEG });
     if ((await ukuran(jadi.uri)) <= jatah) return { uri: jadi.uri, nama: `kemasan-${urutan}.jpg` };
   }
-  throw new Error("Foto terlalu besar. Pakai foto lain.");
+  throw new Error("Fotonya terlalu besar. Pakai foto lain, ya.");
 }
 
 /** Semua foto jadi JPEG dan totalnya paling banyak BATAS_TOTAL. */
