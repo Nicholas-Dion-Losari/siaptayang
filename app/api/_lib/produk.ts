@@ -3,9 +3,10 @@ import { randomUUID } from "node:crypto";
 import { KEMASAN_KOSONG, rapikanKemasan } from "../../../lib/agen/kemasan";
 import { BUCKET_FOTO, UMUR_TAUTAN_DETIK } from "../../../lib/agen/penyimpanan.mjs";
 import contoh from "../../../mobile/lib/contoh-hasil.json";
-import type { Pertanyaan, Produk, Temuan } from "../../../mobile/lib/tipe";
+import type { Kemasan, Pertanyaan, Produk, Temuan } from "../../../mobile/lib/tipe";
 import { db, hasil } from "./db";
 import type { Foto } from "./foto";
+import { Galat } from "./http";
 
 export const ID_CONTOH = "demo-1";
 
@@ -74,6 +75,27 @@ export async function bacaProduk(sesi: string, id: string): Promise<Produk | nul
     keputusan: daftar<NonNullable<Produk["keputusan"]>>(keputusan)[0] ?? null,
     langkah: daftar<Produk["langkah"][number]>(langkah),
   };
+}
+
+const TIDAK_BISA_DIUBAH: Record<string, string> = {
+  diperiksa: "Produk sedang diperiksa. Tunggu sampai selesai.",
+  tayang: "Produk yang sudah tayang tidak bisa diubah.",
+  dibatalkan: "Produk yang sudah dibatalkan tidak bisa diubah.",
+};
+
+/** Menyimpan koreksi penjual. Galat 404 kalau bukan miliknya, 409 kalau statusnya tidak mengizinkan. */
+export async function simpanKemasan(sesi: string, id: string, kemasan: Kemasan): Promise<void> {
+  const p = await cariBaris(sesi, id);
+  if (!p) throw new Galat(404, "Produk tidak ditemukan.");
+  // Status diperiksa di kueri yang sama dengan penyimpanan, jadi /periksa yang mulai bersamaan tidak bisa menyela.
+  // TODO: jadi "diperiksa" setelah tool berikutnya ada, supaya aplikasi melanjutkan pemeriksaan.
+  const tersimpan = await hasil(db().from("produk")
+    .update({ kemasan: rapikanKemasan(kemasan), status: "perlu_jawaban" })
+    .eq("kunci", p.kunci).in("status", ["baru", "perlu_jawaban", "siap_ditinjau", "gagal"]).select("kunci"));
+  if (!tersimpan?.length) {
+    const { status } = (await cariBaris(sesi, id)) ?? {};
+    throw new Galat(409, TIDAK_BISA_DIUBAH[status] ?? "Status produk baru saja berubah. Coba lagi.");
+  }
 }
 
 /** Menyalin demo-1 dari data contoh untuk pengunjung ini. Tidak memanggil Gemini. */

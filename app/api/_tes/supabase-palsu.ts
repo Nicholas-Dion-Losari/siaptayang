@@ -8,7 +8,7 @@ export function supabasePalsu() {
 
   function from(nama: string) {
     const semua = (tabel[nama] ??= []);
-    const saring: [string, unknown][] = [];
+    const saring: [string, unknown[]][] = [];
     let aksi: "baca" | "tambah" | "ubah" | "hapus" = "baca";
     let isi: Baris[] = [];
     let satu = false;
@@ -20,7 +20,7 @@ export function supabasePalsu() {
     const galatKembar = { data: null, error: { code: "23505", message: "duplicate key" } };
 
     function jalankan() {
-      const cocok = () => semua.filter((b) => saring.every(([k, v]) => b[k] === v));
+      const cocok = () => semua.filter((b) => saring.every(([k, v]) => v.includes(b[k])));
       let data: Baris[];
       if (aksi === "tambah") {
         if (isi.some((b) => kembar(b))) return galatKembar;
@@ -54,7 +54,8 @@ export function supabasePalsu() {
       insert: (b: Baris | Baris[]) => ((aksi = "tambah"), (isi = [b].flat()), kueri),
       update: (b: Baris) => ((aksi = "ubah"), (isi = [b]), kueri),
       delete: () => ((aksi = "hapus"), kueri),
-      eq: (k: string, v: unknown) => (saring.push([k, v]), kueri),
+      eq: (k: string, v: unknown) => (saring.push([k, [v]]), kueri),
+      in: (k: string, v: unknown[]) => (saring.push([k, v]), kueri),
       order: (k: string, o: { ascending: boolean }) => ((urut = [k, o.ascending]), kueri),
       limit: () => kueri,
       single: () => ((satu = true), kueri),

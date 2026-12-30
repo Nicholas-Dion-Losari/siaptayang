@@ -20,3 +20,4 @@ Penanggung jawab backend: Keenan. Alat: Claude Code (Claude Sonnet 5.6).
 | 30 Des 2026 | `lib/agen/alat/baca-kemasan.ts`, `gemini.ts`, `daftar-alat.ts`, `tipe-alat.ts`, `kemasan.ts` | Menulis tool `baca_kemasan` dan kerangka tool agen. |
 | 30 Des 2026 | `app/api/_lib/periksa.ts`, `app/api/produk/[id]/periksa`, `app/api/_tes/periksa.test.ts` | Menulis `POST /periksa` dan tesnya dengan Gemini tiruan. |
 | 30 Des 2026 | `lib/agen/banding.ts`, `lib/agen/alat/baca-kemasan.ts` | Memperbaiki pembandingan bacaan, menambah bacaan penentu, dan menguji dengan foto asli. |
+| 30 Des 2026 | `app/api/produk/[id]/kemasan`, `app/api/_tes/kemasan.test.ts` | Menulis `PATCH /kemasan` dan tesnya. |
