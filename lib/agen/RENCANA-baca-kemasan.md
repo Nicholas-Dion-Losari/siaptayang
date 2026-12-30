@@ -1,27 +1,37 @@
-# Rencana `baca_kemasan` (belum dibuat)
+# Rencana `baca_kemasan` (dibuat di `alat/baca-kemasan.ts`)
 
 Diputuskan Keenan, 30 Desember 2026.
 
 ## Alur
 
 1. Dua bacaan `gemini-3.5-flash-lite` dijalankan **bersamaan**, sebagai dua permintaan terpisah.
-2. Kalau **keduanya berhasil**: bagian yang berbeda antara dua bacaan dianggap **tidak terbaca**.
+2. Kalau **keduanya berhasil** tetapi ada yang berbeda: bacaan **ketiga** (Flash-Lite) menjadi penentu.
+   Isi dipakai kalau **2 dari 3 sama**, selain itu dikosongkan.
 3. Kalau **hanya satu berhasil**: pakai hasilnya, tetapi tandai **semua** bagian `ragu`.
 4. Kalau **keduanya gagal**: coba `gemini-3.8-flash` satu kali, dan tandai hasilnya `ragu`.
 5. Kalau semua gagal: status produk `gagal`.
 
-Paling banyak **3 permintaan**, total **di bawah 60 detik**.
+Paling banyak **3 permintaan**, total **di bawah 50 detik**.
 Hasil apa pun tetap **wajib dikonfirmasi penjual**.
 
 ## Untuk setiap permintaan
 
-- `maxRetries: 0`, batas 25 detik (dua tahap = paling lama 50 detik).
+- `maxRetries: 0`, batas 25 detik; cadangan memakai sisa waktu sampai 49 detik.
 - Log server mencatat model yang dipakai, tanpa isi foto atau kunci.
 - Tanda `ragu` disimpan di hasil internal agen, tidak menambah kolom di `tipe.ts`.
 
-## Usul teknis (belum diputuskan)
+## Cara membandingkan (`banding.ts`)
 
-- Bahan dibandingkan satu per satu, dengan mengabaikan spasi dan huruf besar-kecil.
+- Spasi, huruf besar-kecil, dan tanda baca diabaikan. Angka (termasuk koma desimal) dan nama harus sama.
+- Komposisi diminta sebagai satu teks utuh berbahasa Indonesia. Kode yang memecahnya menjadi daftar,
+  karena Gemini kadang memecah teks yang sama dengan cara berbeda.
+- Daftar bahan yang tidak lengkap, ragu, atau memuat bagian tidak terbaca tidak disimpan,
+  karena bahan yang hilang bisa menyembunyikan ketidakcocokan.
+
+## Isian `produsen` (diputuskan Keenan)
+
+- Boleh berisi produsen atau pengimpor. Produsen diutamakan kalau terbaca lengkap.
+- Pengimpor selalu diawali "Pengimpor: ". Awalan ini dipasang kode, bukan Gemini.
 
 ## Batas cara ini
 

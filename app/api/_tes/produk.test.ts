@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GET, OPTIONS as opsiSatu } from "../produk/[id]/route";
 import { OPTIONS, POST } from "../produk/route";
 import { db } from "../_lib/db";
-import { KEMASAN_KOSONG, rapikanKemasan } from "../_lib/produk";
+import { KEMASAN_KOSONG, rapikanKemasan } from "../../../lib/agen/kemasan";
 import { supabasePalsu } from "./supabase-palsu";
 
 vi.mock("../_lib/db", async (asli) => ({ ...(await asli<typeof import("../_lib/db")>()), db: vi.fn() }));

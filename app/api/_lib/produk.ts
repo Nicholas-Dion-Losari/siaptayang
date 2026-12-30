@@ -1,25 +1,13 @@
 // Menyimpan dan membaca produk. Setiap pencarian selalu memakai ID pengunjung DAN ID produk.
 import { randomUUID } from "node:crypto";
+import { KEMASAN_KOSONG, rapikanKemasan } from "../../../lib/agen/kemasan";
 import { BUCKET_FOTO, UMUR_TAUTAN_DETIK } from "../../../lib/agen/penyimpanan.mjs";
 import contoh from "../../../mobile/lib/contoh-hasil.json";
-import type { Kemasan, Pertanyaan, Produk, Temuan } from "../../../mobile/lib/tipe";
+import type { Pertanyaan, Produk, Temuan } from "../../../mobile/lib/tipe";
 import { db, hasil } from "./db";
 import type { Foto } from "./foto";
 
 export const ID_CONTOH = "demo-1";
-const DAFTAR_IZIN = ["MD", "ML", "P-IRT"];
-
-export const KEMASAN_KOSONG: Kemasan = {
-  nama_produk: null, daftar_bahan: null, berat_bersih: null, produsen: null, halal: null,
-  produksi: null, kedaluwarsa: null, izin_edar: null, asal_bahan: null, dikonfirmasi_penjual: false,
-};
-
-/** Panggil sebelum menyimpan kemasan: izin tanpa nomor, atau "Belum ada", disimpan sebagai null. */
-export function rapikanKemasan(kemasan: Kemasan): Kemasan {
-  const jenis = kemasan.izin_edar?.jenis?.trim() ?? "";
-  const nomor = kemasan.izin_edar?.nomor?.trim() ?? "";
-  return { ...kemasan, izin_edar: DAFTAR_IZIN.includes(jenis) && nomor ? { jenis, nomor } : null };
-}
 
 const idBaru = (awalan: string) => `${awalan}-${randomUUID().replaceAll("-", "").slice(0, 12)}`;
 
@@ -42,7 +30,7 @@ export async function buatProduk(sesi: string, judul: string, deskripsi: string,
   return id;
 }
 
-const cariBaris = (sesi: string, id: string) =>
+export const cariBaris = (sesi: string, id: string) =>
   hasil(db().from("produk").select("*").eq("sesi_id", sesi).eq("id", id).maybeSingle());
 
 /** Foto contoh ("/contoh/...") hanya penanda, jadi dikirim apa adanya. */
