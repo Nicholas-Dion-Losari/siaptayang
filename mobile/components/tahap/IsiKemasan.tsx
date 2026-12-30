@@ -98,7 +98,7 @@ export function IsiKemasan({ produk, sibuk, galat, kembali, saatSimpan }: Props)
       {sudahDisimpan && kurang.length > 0 ? (
         <Pesan>{`Iklan belum bisa tayang. Yang belum ada: ${kurang.join(", ")}. Kalau memang tidak tercetak, kemasannya perlu dilengkapi dulu.`}</Pesan>
       ) : (
-        <Teks>Kalau ada yang salah, tekan tulisannya untuk memperbaiki.</Teks>
+        <Teks>Cocokkan satu per satu, terutama daftar bahan, karena bisa salah baca. Tekan tulisannya untuk memperbaiki.</Teks>
       )}
       {!sudahDisimpan && catatan && <Teks jenis="kecil">{catatan}</Teks>}
       <Kartu style={{ paddingVertical: 4, gap: 0 }}>

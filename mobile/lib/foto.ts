@@ -11,7 +11,7 @@ export const MAKS_FOTO = 5;
 export const BATAS_TOTAL = 4_000_000;
 /** Dicoba dari yang paling jelas. Tulisan kecil di label harus tetap terbaca. */
 const TINGKAT = [
-  { sisi: 2000, mutu: 0.8 }, { sisi: 1600, mutu: 0.7 }, { sisi: 1280, mutu: 0.6 }, { sisi: 1024, mutu: 0.5 }, { sisi: 800, mutu: 0.4 },
+  { sisi: 3000, mutu: 0.85 }, { sisi: 2400, mutu: 0.8 }, { sisi: 2000, mutu: 0.8 }, { sisi: 1600, mutu: 0.7 }, { sisi: 1280, mutu: 0.6 }, { sisi: 1024, mutu: 0.5 }, { sisi: 800, mutu: 0.4 },
 ];
 
 const jadiFoto = (aset: ImagePicker.ImagePickerAsset[]): FotoLokal[] =>
