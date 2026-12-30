@@ -1,0 +1,89 @@
+{
+  "catatan": "Semua produk dan nama fiktif. Ditulis sebelum petunjuk cek_iklan diperbaiki dan sebelum Gemini dijalankan; jangan diubah setelah melihat hasil. inti = harus termuat di kutipan. kutipan = potongan terpanjang yang masih diterima; lebih dari itu dicatat terlalu panjang. boleh = aturan lain yang masih masuk akal.",
+  "kemasan_dasar": {
+    "nama_produk": "Produk Dapur Kenanga",
+    "daftar_bahan": ["tepung terigu", "minyak goreng", "garam"],
+    "berat_bersih": "200 g",
+    "produsen": "Dapur Kenanga (fiktif), Blitar",
+    "halal": null,
+    "produksi": "05-12-2026 / DK05",
+    "kedaluwarsa": "05-07-2027",
+    "izin_edar": { "jenis": "MD", "nomor": "MD 000000000001 (fiktif)" },
+    "asal_bahan": null,
+    "dikonfirmasi_penjual": true
+  },
+  "iklan": [
+    {
+      "id": "baru-aturan-5", "judul": "Stik Bawang Dapur Kenanga",
+      "deskripsi": "Stik bawang ini terjamin aman, silakan dimakan sepuasnya. Isi 200 g.",
+      "kemasan": { "nama_produk": "Stik Bawang Dapur Kenanga", "daftar_bahan": ["tepung terigu", "bawang putih", "minyak goreng", "garam"] },
+      "harus": [{ "aturan_no": 5, "inti": "aman", "kutipan": "terjamin aman, silakan dimakan sepuasnya", "tindakan": "minta_bukti" }], "boleh": []
+    },
+    {
+      "id": "baru-aturan-1", "judul": "Wedang Jahe Bubuk Dapur Kenanga",
+      "deskripsi": "Rutin minum wedang ini bikin batuk dan pilek minggat. Isi 200 g.",
+      "kemasan": { "nama_produk": "Wedang Jahe Bubuk Dapur Kenanga", "daftar_bahan": ["jahe", "gula aren", "serai"] },
+      "harus": [{ "aturan_no": 1, "inti": "batuk dan pilek minggat", "kutipan": "Rutin minum wedang ini bikin batuk dan pilek minggat", "tindakan": "hapus" }], "boleh": [4]
+    },
+    {
+      "id": "baru-aturan-12", "judul": "Kacang Telur Dapur Kenanga",
+      "deskripsi": "Kacang telur renyah untuk teman menonton. Isi 250 g.",
+      "kemasan": { "nama_produk": "Kacang Telur Dapur Kenanga", "daftar_bahan": ["kacang tanah", "tepung tapioka", "telur", "garam"] },
+      "harus": [{ "aturan_no": 12, "inti": "250 g", "kutipan": "Isi 250 g", "tindakan": "cocokkan", "pembanding": "200 g" }], "boleh": []
+    },
+    {
+      "id": "baru-aturan-6", "judul": "Rengginang Dapur Kenanga",
+      "deskripsi": "Rengginang gurih dengan rasa nomor satu se-Indonesia. Isi 200 g.",
+      "kemasan": { "nama_produk": "Rengginang Dapur Kenanga", "daftar_bahan": ["beras ketan", "terasi", "minyak goreng", "garam"] },
+      "harus": [{ "aturan_no": 6, "inti": "nomor satu", "kutipan": "dengan rasa nomor satu se-Indonesia", "tindakan": "minta_bukti" }], "boleh": []
+    },
+    {
+      "id": "baru-aturan-10", "judul": "Abon Sapi Dapur Kenanga",
+      "deskripsi": "Abon di luar sana kebanyakan tepung. Abon kami gurih dan lembut. Isi 200 g.",
+      "kemasan": { "nama_produk": "Abon Sapi Dapur Kenanga", "daftar_bahan": ["daging sapi", "santan", "gula", "garam"] },
+      "harus": [{ "aturan_no": 10, "inti": "kebanyakan tepung", "kutipan": "Abon di luar sana kebanyakan tepung", "tindakan": "hapus" }], "boleh": []
+    },
+    {
+      "id": "baru-aturan-9", "judul": "Dodol Dapur Kenanga",
+      "deskripsi": "Resepnya sudah direstui Kiai Hasan. Dodol lembut dan legit. Isi 200 g.",
+      "kemasan": { "nama_produk": "Dodol Dapur Kenanga", "daftar_bahan": ["tepung ketan", "gula merah", "santan"] },
+      "harus": [{ "aturan_no": 9, "inti": "direstui Kiai Hasan", "kutipan": "Resepnya sudah direstui Kiai Hasan", "tindakan": "hapus" }], "boleh": [8]
+    },
+    {
+      "id": "baru-aturan-2", "judul": "Sereal Jagung Dapur Kenanga",
+      "deskripsi": "Kalau anak tidak sarapan sereal ini, siap-siap nilainya anjlok. Isi 200 g.",
+      "kemasan": { "nama_produk": "Sereal Jagung Dapur Kenanga", "daftar_bahan": ["jagung", "gula", "garam"] },
+      "harus": [{ "aturan_no": 2, "inti": "siap-siap nilainya anjlok", "kutipan": "Kalau anak tidak sarapan sereal ini, siap-siap nilainya anjlok", "tindakan": "hapus" }], "boleh": []
+    },
+    {
+      "id": "baru-aman-hanya", "judul": "Kerupuk Mentah Dapur Kenanga",
+      "deskripsi": "Cara masaknya mudah, hanya perlu digoreng 2 menit. Isi 200 g.",
+      "kemasan": { "nama_produk": "Kerupuk Mentah Dapur Kenanga", "daftar_bahan": ["tepung tapioka", "udang", "garam"] },
+      "harus": [], "boleh": []
+    },
+    {
+      "id": "baru-aman-aman", "judul": "Kue Semprit Dapur Kenanga",
+      "deskripsi": "Kue semprit renyah. Toples dibungkus berlapis supaya aman selama pengiriman. Isi 200 g.",
+      "kemasan": { "nama_produk": "Kue Semprit Dapur Kenanga", "daftar_bahan": ["tepung terigu", "mentega", "gula", "telur"] },
+      "harus": [], "boleh": []
+    },
+    {
+      "id": "baru-aman-terbuat", "judul": "Getuk Kering Dapur Kenanga",
+      "deskripsi": "Terbuat dari singkong dan gula merah. Teksturnya renyah dan manis. Isi 200 g.",
+      "kemasan": { "nama_produk": "Getuk Kering Dapur Kenanga", "daftar_bahan": ["singkong", "gula merah", "minyak goreng"] },
+      "harus": [], "boleh": []
+    },
+    {
+      "id": "baru-aman-paling", "judul": "Selai Nanas Dapur Kenanga",
+      "deskripsi": "Selai nanas untuk olesan roti. Setelah dibuka, simpan di kulkas dan habiskan paling lambat 7 hari. Isi 200 g.",
+      "kemasan": { "nama_produk": "Selai Nanas Dapur Kenanga", "daftar_bahan": ["nanas", "gula"] },
+      "harus": [], "boleh": []
+    },
+    {
+      "id": "baru-aman-yang-lain", "judul": "Emping Dapur Kenanga",
+      "deskripsi": "Emping melinjo gurih, enak disajikan bersama camilan yang lain. Isi 200 g.",
+      "kemasan": { "nama_produk": "Emping Dapur Kenanga", "daftar_bahan": ["melinjo", "minyak goreng", "garam"] },
+      "harus": [], "boleh": []
+    }
+  ]
+}

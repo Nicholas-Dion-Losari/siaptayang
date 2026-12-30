@@ -2,8 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Kemasan } from "../../../mobile/lib/tipe";
 import dataAturan from "../../aturan/aturan.json";
 import { cariKutipan } from "../kutipan";
+import kunciBaru from "../uji-iklan/kunci-baru.json";
 import kunci from "../uji-iklan/kunci-jawaban.json";
-import { cekIklan } from "./cek-iklan";
+import { cariKata, cekIklan } from "./cek-iklan";
 
 const minta = vi.hoisted(() => vi.fn());
 vi.mock("@google/genai", () => ({ GoogleGenAI: class { interactions = { create: minta }; } }));
@@ -24,7 +25,7 @@ const usul = (ubah: object) => ({
   aturan_no: 1, lokasi: "deskripsi", kutipan: "", alasan: "Alasan uji.", status: "berisiko",
   isian_kemasan: null, pembanding: null, ...ubah,
 });
-const jawab = (...temuan: object[]) => ({ output_text: JSON.stringify({ temuan: temuan.map(usul) }) });
+const jawab = (...temuan: object[]) => ({ output_text: JSON.stringify({ penilaian_kata: [], temuan: temuan.map(usul) }) });
 const cek = (deskripsi: string, kemasan: Partial<Kemasan> = {}, judul = "Keripik Contoh") =>
   cekIklan({ judul, deskripsi, kemasan: { ...KEMASAN, ...kemasan } });
 
@@ -121,6 +122,30 @@ describe("cekIklan", () => {
     expect(permintaan.input[0].text).not.toContain("\n11. ");
   });
 
+  it("kata petunjuk dicari kode dan dikirim untuk dinilai, tetapi tidak otomatis menjadi temuan", async () => {
+    minta.mockResolvedValue({ output_text: JSON.stringify({
+      penilaian_kata: [{ nomor: 1, maksud: "aman saat dikirim", bermasalah: false }], temuan: [],
+    }) });
+    const h = await cek("Dibungkus supaya aman. Hanya 2 menit, nyaman dan terbuat dari singkong.");
+    expect(h.temuan).toEqual([]);
+    expect(h.kata).toEqual([
+      { kata: "aman", aturan_no: 5, lokasi: "deskripsi", bermasalah: false },
+      { kata: "hanya", aturan_no: 7, lokasi: "deskripsi", bermasalah: null },
+    ]);
+    const { text } = minta.mock.calls[0][0].input[0];
+    expect(text).toContain('{"nomor":1,"kata":"aman","aturan_no":5,"lokasi":"deskripsi"}');
+    expect(cariKata({ judul: "Cuma di sini", deskripsi: "" })).toEqual([{ kata: "cuma", aturan_no: 7, lokasi: "judul" }]);
+  });
+
+  it("menandai judul atau deskripsi yang habis kalau kutipannya dihapus, tanpa mengubah temuannya", async () => {
+    const enak = { kutipan: "Terenak", aturan_no: 6, lokasi: "judul" };
+    minta.mockResolvedValue(jawab(enak, { kutipan: "Menyembuhkan Maag", lokasi: "judul" }));
+    const habis = await cek("Renyah.", {}, "Terenak, Menyembuhkan Maag!");
+    expect(habis.mengosongkan).toEqual([{ lokasi: "judul", temuan: ["t1", "t2"] }]);
+    expect(habis.temuan).toHaveLength(2);
+    expect((await cek("Renyah.", {}, "Keripik Terenak, Menyembuhkan Maag")).mengosongkan).toEqual([]);
+  });
+
   it("Flash-Lite gagal: cadangan dipakai dengan sisa waktu; keduanya gagal: galat", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     const mulai = Date.now();
@@ -146,6 +171,15 @@ describe("cekIklan", () => {
 it("cariKutipan menerima tanda baca khusus tanpa galat", () => {
   expect(cariKutipan("Terlezat se-Jawa (100% asli)!", "se-jawa (100% ASLI)!")).toBe("se-Jawa (100% asli)!");
   expect(cariKutipan("a+b [c] \\ d/e $f ^g {h}|i.", "a+b [c] \\ d/e $f ^g {h}|i.")).toBe("a+b [c] \\ d/e $f ^g {h}|i.");
+});
+
+it("kunci baru: 7 melanggar dan 5 aman, inti dan kutipan ada di iklannya", () => {
+  expect(kunciBaru.iklan.map((i) => i.harus.length).sort()).toEqual([...Array(5).fill(0), ...Array(7).fill(1)]);
+  for (const i of kunciBaru.iklan) for (const h of i.harus) {
+    expect(cariKutipan(i.deskripsi, h.kutipan), i.id).toBe(h.kutipan);
+    expect(cariKutipan(h.kutipan, h.inti), i.id).toBe(h.inti);
+    expect(h.tindakan, i.id).toBe(dataAturan.aturan.find((x) => x.no === h.aturan_no)!.tindakan.jenis);
+  }
 });
 
 it("kunci jawaban: 17 iklan, setiap kutipan ada di iklannya, tindakan cocok dengan aturan", () => {
