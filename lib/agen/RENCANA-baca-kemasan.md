@@ -7,8 +7,10 @@ Diputuskan Keenan, 30 Desember 2026.
 1. Dua bacaan `gemini-3.5-flash-lite` dijalankan **bersamaan**, sebagai dua permintaan terpisah.
 2. Kalau **keduanya berhasil** tetapi ada yang berbeda: bacaan **ketiga** (Flash-Lite) menjadi penentu.
    Isi dipakai kalau **2 dari 3 sama**, selain itu dikosongkan.
-3. Kalau **hanya satu berhasil**: pakai hasilnya, tetapi tandai **semua** bagian `ragu`.
-4. Kalau **keduanya gagal**: coba `gemini-3.8-flash` satu kali, dan tandai hasilnya `ragu`.
+3. Kalau **salah satu gagal**: bacaan ketiga (Flash-Lite) menjadi pembanding. Yang berbeda dikosongkan.
+4. Kalau **keduanya gagal**: coba `gemini-3.8-flash` satu kali.
+   Kalau akhirnya **hanya satu bacaan** berhasil, dari model apa pun: `daftar_bahan`, `izin_edar`, `kedaluwarsa`,
+   dan `berat_bersih` dikosongkan. Isian lain ditandai `ragu`.
 5. Kalau semua gagal: status produk `gagal`.
 
 Paling banyak **3 permintaan**, total **di bawah 50 detik**.
@@ -27,6 +29,8 @@ Hasil apa pun tetap **wajib dikonfirmasi penjual**.
   karena Gemini kadang memecah teks yang sama dengan cara berbeda.
 - Daftar bahan yang tidak lengkap, ragu, atau memuat bagian tidak terbaca tidak disimpan,
   karena bahan yang hilang bisa menyembunyikan ketidakcocokan.
+- Kode memotong komposisi mulai dari "Ingredients". Kalau masih memuat "bebas gula", "sugar free", atau "tanpa ...",
+  daftar bahan dikosongkan dan dicatat di langkah.
 
 ## Isian `produsen` (diputuskan Keenan)
 

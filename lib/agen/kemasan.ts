@@ -8,6 +8,12 @@ export const KEMASAN_KOSONG: Kemasan = {
   produksi: null, kedaluwarsa: null, izin_edar: null, asal_bahan: null, dikonfirmasi_penjual: false,
 };
 
+/** Nomor P-IRT selalu 15 angka. Kurang atau lebih berarti salah baca atau salah ketik; angkanya tidak pernah ditebak. */
+export const ANGKA_PIRT = 15;
+export const jumlahAngka = (nomor: string) => nomor.replace(/\D/g, "").length;
+export const pirtSalahPanjang = (izin: { jenis: string; nomor: string }) =>
+  izin.jenis === "P-IRT" && jumlahAngka(izin.nomor) !== ANGKA_PIRT;
+
 /** Panggil sebelum menyimpan kemasan: izin tanpa nomor, atau "Belum ada", disimpan sebagai null. */
 export function rapikanKemasan(kemasan: Kemasan): Kemasan {
   const jenis = kemasan.izin_edar?.jenis?.trim() ?? "";

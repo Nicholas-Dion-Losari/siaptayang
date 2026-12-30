@@ -224,13 +224,54 @@ describe("POST /api/produk/:id/periksa dengan baca_kemasan", () => {
     });
   });
 
-  it("satu bacaan gagal: yang berhasil dipakai, semua perlu dicek, tanpa permintaan ketiga", async () => {
-    minta.mockRejectedValueOnce(sibuk()).mockResolvedValueOnce(jawab());
+  const TANPA_PEMBANDING = { daftar_bahan: null, izin_edar: null, kedaluwarsa: null, berat_bersih: null };
+  const SATU_BACAAN = "Hanya satu bacaan yang berhasil, jadi daftar bahan, izin edar, kedaluwarsa, berat bersih dikosongkan. Isian lain perlu dicek.";
+
+  it("satu dari dua gagal: Flash-Lite dipanggil sekali lagi, dan dua bacaan yang sama dipakai", async () => {
+    minta.mockRejectedValueOnce(sibuk()).mockResolvedValue(jawab());
     const { p } = await periksa(await unggah());
-    expect(minta).toHaveBeenCalledTimes(2);
+    expect(model()).toEqual(Array(3).fill("gemini-3.5-flash-lite"));
+    expect(p.kemasan).toMatchObject({ berat_bersih: "100 g", daftar_bahan: ["singkong", "minyak goreng", "garam"] });
+    expect(p.langkah[0].ringkasan).toBe("Membaca 7 dari 9 keterangan di 1 foto.");
+  });
+
+  it("satu dari dua gagal, bacaan penggantinya berbeda: yang berbeda dikosongkan, tanpa permintaan keempat", async () => {
+    minta.mockResolvedValueOnce(jawab()).mockRejectedValueOnce(sibuk()).mockResolvedValue(jawab({ berat_bersih: isi("150 g") }));
+    const { p } = await periksa(await unggah());
+    expect(minta).toHaveBeenCalledTimes(3);
+    expect(p.kemasan).toMatchObject({ berat_bersih: null, kedaluwarsa: "01-06-2027" });
+  });
+
+  it("akhirnya hanya satu bacaan Flash-Lite: empat isian penting dikosongkan, sisanya perlu dicek", async () => {
+    minta.mockResolvedValueOnce(jawab()).mockRejectedValue(sibuk());
+    const { p } = await periksa(await unggah());
+    expect(minta).toHaveBeenCalledTimes(3);
     expect(p.status).toBe("perlu_jawaban");
-    expect(p.kemasan.nama_produk).toBe("Keripik Contoh");
-    expect(p.langkah[0].ringkasan).toContain("semua isian perlu dicek");
+    expect(p.kemasan).toMatchObject({ ...TANPA_PEMBANDING, nama_produk: "Keripik Contoh", produksi: "01-12-2026 / UJI01" });
+    expect(p.langkah[0].ringkasan).toBe(`Membaca 3 dari 9 keterangan di 1 foto. ${SATU_BACAAN}`);
+  });
+
+  describe("isi daftar bahan", () => {
+    it.each([
+      ["versi Inggris dipotong", "Komposisi: singkong, gula, garam. Ingredients: cassava, sugar, salt."],
+      ["judul dua bahasa tidak ikut memotong", "Komposisi / Ingredients: singkong, gula, garam."],
+    ])("%s", async (_nama, tulisan) => {
+      minta.mockResolvedValue(jawab(komposisi(tulisan)));
+      expect((await periksa(await unggah())).p.kemasan.daftar_bahan).toEqual(["singkong", "gula", "garam"]);
+    });
+
+    it.each(["singkong, garam (Bebas Gula)", "singkong, garam, Sugar-Free", "singkong, garam. Tanpa pengawet"])(
+      "%s: dikosongkan dan dicatat di langkah", async (tulisan) => {
+        minta.mockResolvedValue(jawab(komposisi(tulisan)));
+        const { p } = await periksa(await unggah());
+        expect(p.kemasan.daftar_bahan).toBeNull();
+        expect(p.langkah[0].ringkasan).toContain("Daftar bahan tidak disimpan karena yang terbaca memuat klaim");
+      });
+
+    it("klaim di bagian Ingredients sudah terpotong, jadi daftarnya tetap dipakai", async () => {
+      minta.mockResolvedValue(jawab(komposisi("singkong, garam. Ingredients: cassava, salt. Sugar free")));
+      expect((await periksa(await unggah())).p.kemasan.daftar_bahan).toEqual(["singkong", "garam"]);
+    });
   });
 
   it("dua bacaan gagal: cadangan dicoba sekali, dengan sisa waktu di bawah 50 detik", async () => {
@@ -245,7 +286,8 @@ describe("POST /api/produk/:id/periksa dengan baca_kemasan", () => {
     expect(model()).toEqual(["gemini-3.5-flash-lite", "gemini-3.5-flash-lite", "gemini-3.8-flash"]);
     expect(minta.mock.calls[2][1]).toEqual({ timeout: 24_000, maxRetries: 0 });
     expect(p.status).toBe("perlu_jawaban");
-    expect(p.langkah[0].ringkasan).toContain("semua isian perlu dicek");
+    expect(p.kemasan).toMatchObject({ ...TANPA_PEMBANDING, nama_produk: "Keripik Contoh" });
+    expect(p.langkah[0].ringkasan).toContain(SATU_BACAAN);
   });
 
   it("semua gagal: status gagal, data tetap ada, kunci dilepas, dan bisa dicoba lagi", async () => {

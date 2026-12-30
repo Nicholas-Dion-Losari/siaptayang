@@ -9,9 +9,22 @@ export const banding = (s: string): string =>
     .replace(/(?<![\d.,])(\d+)[.,](\d+)(?![.,]?\d)/g, "$1\u0001$2")
     .replace(/[^\p{L}\p{N}%\u0001]/gu, "");
 
+const JUDUL_KOMPOSISI =
+  /^(komposisi|ingredients|bahan(-bahan)?)(\s*[/|(]?\s*(komposisi|ingredients|composition)\s*\)?)?\s*:\s*/i;
+
+/**
+ * Teks komposisi tanpa judulnya, dipotong mulai dari "Ingredients" karena sesudahnya adalah versi bahasa Inggris.
+ * Judul dua bahasa seperti "Komposisi/Ingredients:" dibuang dulu, supaya daftarnya tidak ikut terpotong.
+ */
+const isiKomposisi = (teks: string) =>
+  teks.trim().replace(JUDUL_KOMPOSISI, "").replace(/\bingredients\b[\s\S]*$/i, "").replace(/[.,;/|\s]+$/, "");
+
+/** Kalimat klaim yang ikut tersalin. Itu bukan nama bahan. */
+export const memuatKlaim = (bahan: string[]) => /bebas\s*gula|sugar[\s-]*free|\btanpa\b/i.test(bahan.join(", "));
+
 /** Memecah di koma dan titik koma, kecuali di dalam kurung atau di angka desimal. */
 export function pecahKomposisi(teks: string): string[] {
-  const isi = teks.trim().replace(/^(komposisi|ingredients|bahan(-bahan)?)\s*:\s*/i, "").replace(/[.\s]+$/, "");
+  const isi = isiKomposisi(teks);
   const daftar = [""];
   let kurung = 0;
   for (let i = 0; i < isi.length; i++) {
