@@ -12,7 +12,8 @@
     "cek": "node --env-file=.env.local lib/agen/cek-koneksi.mjs",
     "siapkan": "node --env-file=.env.local lib/agen/siapkan-bucket.mjs",
     "uji:db": "node --env-file=.env.local lib/agen/uji-database.mjs",
-    "uji:foto": "node --env-file=.env.local lib/agen/uji-foto.mjs"
+    "uji:foto": "node --env-file=.env.local lib/agen/uji-foto.mjs",
+    "uji:iklan": "node --env-file=.env.local node_modules/vitest/vitest.mjs run lib/agen/uji-iklan"
   },
   "dependencies": {
     "@google/genai": "^3.12.0",
