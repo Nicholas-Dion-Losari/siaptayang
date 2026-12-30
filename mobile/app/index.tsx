@@ -1,6 +1,7 @@
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
-import { Image, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Image, Pressable, Text, TextInput, View } from "react-native";
+import { Layar } from "../components/Layar";
 import { PAKAI_CONTOH, unggahProduk } from "../lib/data";
 import { MAKS_FOTO, pilihFoto, type FotoLokal } from "../lib/foto";
 import { g } from "../lib/gaya";
@@ -44,7 +45,7 @@ export default function LayarUnggah() {
   const bisaKirim = !mengirim && foto.length > 0 && judul.trim() !== "" && deskripsi.trim() !== "";
 
   return (
-    <ScrollView contentContainerStyle={g.layar} keyboardShouldPersistTaps="handled">
+    <Layar>
       <Stack.Screen options={{ title: "Rapiklan" }} />
       <Text style={g.judul}>Rapikan iklanmu sebelum tayang</Text>
       <View style={g.baris}>
@@ -69,6 +70,6 @@ export default function LayarUnggah() {
         <Pressable key={id} accessibilityRole="button" style={g.tombol} onPress={() => router.push(`/produk/${id}`)}><Text>{nama}</Text></Pressable>
       ))}
       <Pressable accessibilityRole="button" style={g.tombol} onPress={() => router.push("/toko")}><Text>Lihat toko simulasi</Text></Pressable>
-    </ScrollView>
+    </Layar>
   );
 }

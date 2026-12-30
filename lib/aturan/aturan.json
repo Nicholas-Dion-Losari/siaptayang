@@ -475,7 +475,7 @@
         {
           "huruf": "d",
           "kunci": "produsen",
-          "label": "Nama dan alamat produsen atau importir",
+          "label": "Nama dan alamat produsen atau pengimpor",
           "wajib": "selalu"
         },
         {

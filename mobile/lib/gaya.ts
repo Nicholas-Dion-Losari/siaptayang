@@ -3,6 +3,7 @@ import { StyleSheet } from "react-native";
 
 export const g = StyleSheet.create({
   layar: { padding: 16, gap: 12 },
+  bar: { flexDirection: "row", alignItems: "center", gap: 12, padding: 12, paddingHorizontal: 16, backgroundColor: "#fff3c4", borderBottomWidth: 1, borderBottomColor: "#d9c36a" },
   judul: { fontSize: 22, fontWeight: "700" },
   sub: { fontSize: 16, fontWeight: "600", marginTop: 12 },
   kotak: { gap: 8 },
